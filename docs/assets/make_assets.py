@@ -608,6 +608,84 @@ def gate_mobile_sketch() -> str:
     )
 
 
+def calm_day_sketch() -> str:
+    """Horizontal full-width Excalifont timeline of one calm day (no clock times)."""
+    W, H = 1160, 148
+    s = Sketch(seed=67)
+    ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
+    body: list[str] = []
+
+    stages = [
+        ("morning", "one ntfy preview", "only what is due", True),
+        ("during the day", "switch models freely", "context stays put", False),
+        ("evening", "stays silent", "if nothing is open", False),
+        ("overnight", "vault stays tidy", "in the background", False),
+    ]
+    bw, bh, gap = 248, 124, 52
+    y = 12
+    for i, (title, l1, l2, fill_accent) in enumerate(stages):
+        x = 6 + i * (bw + gap)
+        if fill_accent:
+            body.append(f'<rect x="{x + 2}" y="{y + 2}" width="{bw - 4}" height="{bh - 4}" rx="6" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+        body.append(s.box(x, y, bw, bh, ink))
+        EXCALI.fits(title, 22, bw - 24)
+        EXCALI.fits(l1, 17, bw - 24)
+        EXCALI.fits(l2, 17, bw - 24)
+        sub_c = ink if fill_accent else quiet
+        sub_op = 0.78 if fill_accent else None
+        body.append(EXCALI.text(title, x + bw / 2, y + 38, 22, ink, "middle"))
+        body.append(EXCALI.text(l1, x + bw / 2, y + 72, 17, sub_c, "middle", opacity=sub_op))
+        body.append(EXCALI.text(l2, x + bw / 2, y + 98, 17, sub_c, "middle", opacity=sub_op))
+        if i < len(stages) - 1:
+            ax1 = x + bw + 8
+            ax2 = x + bw + gap - 8
+            body.append(s.arrow(ax1, y + bh / 2, ax2, y + bh / 2, quiet, width=1.9))
+
+    return (
+        f'<svg class="support-svg day-desktop" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="Hand-drawn timeline of one calm day: morning ntfy preview of only what is due, switching models freely during the day, silent evenings when nothing is open, and overnight vault upkeep in the background.">'
+        f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
+        f"{''.join(body)}</svg>"
+    )
+
+
+def calm_day_mobile_sketch() -> str:
+    """Compact vertical Excalifont timeline of one calm day for phones (<= 640 px)."""
+    W, H = 380, 396
+    s = Sketch(seed=71)
+    ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
+    body: list[str] = []
+
+    stages = [
+        ("morning", "one ntfy preview, only what is due", True),
+        ("during the day", "switch models freely, context stays put", False),
+        ("evening", "stays silent if nothing is open", False),
+        ("overnight", "vault stays tidy in the background", False),
+    ]
+    bw, bh, gap = 360, 74, 26
+    x = 10
+    for i, (title, sub, fill_accent) in enumerate(stages):
+        y = 10 + i * (bh + gap)
+        if fill_accent:
+            body.append(f'<rect x="{x + 2}" y="{y + 2}" width="{bw - 4}" height="{bh - 4}" rx="6" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+        body.append(s.box(x, y, bw, bh, ink))
+        EXCALI.fits(title, 21, bw - 24)
+        EXCALI.fits(sub, 16, bw - 24)
+        sub_c = ink if fill_accent else quiet
+        sub_op = 0.78 if fill_accent else None
+        body.append(EXCALI.text(title, x + bw / 2, y + 32, 21, ink, "middle"))
+        body.append(EXCALI.text(sub, x + bw / 2, y + 58, 16, sub_c, "middle", opacity=sub_op))
+        if i < len(stages) - 1:
+            body.append(s.arrow(x + bw / 2, y + bh + 4, x + bw / 2, y + bh + gap - 4, quiet, width=1.9))
+
+    return (
+        f'<svg class="support-svg day-mobile" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="Vertical hand-drawn timeline of one calm day: morning ntfy preview, switching models freely during the day, silent evenings when nothing is open, and overnight vault upkeep.">'
+        f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
+        f"{''.join(body)}</svg>"
+    )
+
+
 def inject_inline_svgs() -> None:
     index_path = ROOT / "index.html"
     if not index_path.exists():
@@ -619,6 +697,8 @@ def inject_inline_svgs() -> None:
         ("models-svg", models_sketch()),
         ("gate-svg", gate_sketch()),
         ("gate-mobile-svg", gate_mobile_sketch()),
+        ("day-svg", calm_day_sketch()),
+        ("day-mobile-svg", calm_day_mobile_sketch()),
     ]
     for name, content in replacements:
         start_marker = f"<!-- {name}:start -->"
