@@ -410,6 +410,117 @@ section.band { padding-top: var(--space-3xl); }
 }
 .band-note { font-size: 0.875rem; color: var(--quiet); }
 
+/* Interactive vault explorer: dot-cloud hub -> curved threads -> layer stack -> live inspector. */
+.vault-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.92fr) 56px minmax(17rem, 1fr) minmax(18rem, 1.08fr);
+  gap: 0;
+  align-items: center;
+}
+.vault-hub { position: relative; display: grid; place-items: center; }
+.vault-cloud { display: block; width: 100%; max-width: 21rem; height: auto; }
+.vault-dot {
+  fill: var(--quiet);
+  opacity: 0.34;
+  cursor: pointer;
+  transition: fill var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out), r var(--dur-short) var(--ease-out);
+}
+.vault-dot.active { fill: var(--accent); opacity: 0.95; }
+.vault-dot.wall-dot { fill: var(--quiet); opacity: 0.28; }
+.vault-dot.wall-dot.active { fill: var(--ink); opacity: 0.88; }
+.vault-ring { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-dasharray: 5 6; transition: stroke var(--dur-short) var(--ease-out); }
+.vault-ring.active { stroke: var(--ink); }
+.vault-core { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.vault-core-label { font-family: var(--sans); font-size: 16px; fill: var(--ink); text-anchor: middle; }
+.vault-core-sub { font-family: var(--mono); font-size: 11px; fill: var(--quiet); text-anchor: middle; }
+
+.vault-threads { width: 56px; height: 100%; overflow: visible; pointer-events: none; }
+.vault-thread { fill: none; stroke: var(--line); stroke-width: 1.3; transition: stroke var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out); }
+.vault-thread.active { stroke: var(--accent); stroke-width: 2.2; }
+
+.vault-list { display: grid; gap: var(--space-xs); }
+.vault-row {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2xs) var(--space-sm);
+  align-items: center;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.vault-row:hover { border-color: var(--quiet); }
+.vault-row.active { border-color: var(--accent); background: var(--accent-soft); }
+.vault-dot-ind {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--quiet);
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.vault-row.active .vault-dot-ind { border-color: var(--accent); background: var(--accent); }
+.vault-row-text { display: grid; }
+.vault-row-name { font-size: 0.9375rem; font-weight: 600; color: var(--ink); line-height: 1.25; }
+.vault-row-sub { font-size: 0.8125rem; color: var(--quiet); line-height: 1.35; }
+.vault-row-tag { font-size: 0.8125rem; color: var(--quiet); white-space: nowrap; }
+.vault-row.active .vault-row-tag { color: var(--accent); }
+
+.vault-inspect {
+  align-self: stretch;
+  margin-left: var(--col-gap);
+  padding-left: var(--space-lg);
+  border-left: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.vault-inspect.step-in { animation: stepIn var(--dur-short) var(--ease-out); }
+.vault-inspect h3 { font-size: 1.1875rem; font-weight: 600; margin-bottom: var(--space-2xs); }
+.vault-access { display: block; font-size: 0.875rem; color: var(--accent); margin-bottom: var(--space-sm); }
+.vault-inspect p { font-size: 0.95rem; line-height: 1.58; color: var(--ink); max-width: 44ch; }
+.vault-spec {
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-xs);
+}
+.vault-spec li { font-size: 0.875rem; line-height: 1.45; color: var(--ink); }
+.vault-spec strong { font-weight: 600; color: var(--quiet); margin-right: var(--space-xs); }
+.vault-sample {
+  margin: var(--space-md) 0 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--popover);
+  box-shadow: 0 0 0 1px var(--line);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--quiet);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1020px) {
+  .vault-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+  .vault-threads { display: none; }
+  .vault-cloud { max-width: 16rem; }
+  .vault-inspect {
+    margin-left: 0;
+    padding-left: var(--space-md);
+    border-left: 2px solid var(--accent);
+  }
+}
+
 .daily-sketches {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -489,9 +600,10 @@ footer {
   .flow-edge .edge-active, .flow-edge .edge-head, .flow-edge .edge-label g,
   .sketch-btn .chip-bg, .sketch-btn .chip-frame path, .model-node .node-bg,
   .model-node .node-frame path, .gate-out .node-bg, .gate-out .node-frame path,
-  .ntfy-state, .progress-rail button span, .btn, .qmark, .explain-pop, .pop-scrim { transition: none; }
+  .ntfy-state, .progress-rail button span, .btn, .qmark, .explain-pop, .pop-scrim,
+  .vault-dot, .vault-ring, .vault-thread, .vault-row, .vault-dot-ind { transition: none; }
   .btn:active:not(:disabled) { transform: none; }
-  .tour-copy.step-in, .progress-rail.is-playing button.active span i { animation: none; }
+  .tour-copy.step-in, .vault-inspect.step-in, .progress-rail.is-playing button.active span i { animation: none; }
 }
 </style>
 
@@ -500,6 +612,7 @@ footer {
     <header class="topbar">
       <span class="wordmark">context hub</span>
       <nav class="nav-links" aria-label="Page sections">
+        <a href="#vault">vault</a>
         <a href="#daily">in daily life</a>
         <a href="#rules">rules</a>
         <a href="#next">next</a>
@@ -548,6 +661,35 @@ footer {
 </div>
 
 <main>
+  <section class="band" id="vault" aria-labelledby="vault-head">
+    <div class="wrap">
+      <div class="band-head">
+        <h2 id="vault-head">inside the vault</h2>
+        <span class="band-note">select a layer to see what agents read</span>
+      </div>
+
+      <div class="vault-grid" id="vault-grid">
+        <div class="vault-hub">
+          <svg class="vault-cloud" id="vault-cloud" viewBox="0 0 340 340" role="img" aria-label="Organic cluster of vault layers around one central core, with private files outside the dashed ring."></svg>
+        </div>
+        <svg class="vault-threads" id="vault-threads" aria-hidden="true"></svg>
+        <div class="vault-list" id="vault-list" role="tablist" aria-label="Vault layers"></div>
+        <div class="vault-inspect" id="vault-inspect" aria-live="polite">
+          <h3 id="vault-title">projects</h3>
+          <span class="vault-access" id="vault-access">every agent via MCP</span>
+          <p id="vault-desc">One note per active project with core idea, current status, recent decisions and learnings.</p>
+          <ul class="vault-spec">
+            <li><strong>read by</strong><span id="vault-read">Claude, Codex, Gemini, local Ollama</span></li>
+            <li><strong>updated by</strong><span id="vault-write">session hooks, repo scan, 4x sync</span></li>
+          </ul>
+          <pre class="vault-sample" id="vault-sample">status: explainer live on Pages
+open tasks: up to 3 from Notion
+last decision: script gate decides</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="daily" aria-labelledby="daily-head">
     <div class="wrap">
       <div class="band-head">
@@ -1140,6 +1282,239 @@ footer {
     });
   };
   gateOuts.forEach(g => wireKey(g, () => setGate(g.dataset.gate)));
+
+  // 4. Interactive "inside the vault" explorer (dot-cloud + curved threads + layer inspector)
+  const LAYERS = [
+    {
+      id: 'projects',
+      name: 'projects',
+      sub: 'status, decisions, open tasks',
+      tag: 'MCP',
+      access: 'every agent via MCP',
+      desc: 'One note per active project with core idea, current status line, recent decisions and learnings, linked to related study notes.',
+      read: 'Claude, Codex, Gemini, local Ollama, mobile chats',
+      write: 'session hooks, repo scan, four-times-daily sync',
+      sample: 'project card at session start\nstatus: current repo line\ntasks: up to 3 open from Notion\nrecent: last decisions and learnings',
+      wall: false,
+    },
+    {
+      id: 'knowledge',
+      name: 'knowledge',
+      sub: 'study notes, concepts, methods',
+      tag: 'protected',
+      access: 'read via MCP, edit-protected',
+      desc: 'Plain markdown notes across university modules and technical topics, connected by topic maps and tagged with provenance.',
+      read: 'every agent and chat',
+      write: 'written by hand; automated runs cannot alter study notes',
+      sample: 'type: study note\nsource: lecture slides or textbook\nguard: protected from automated edits',
+      wall: false,
+    },
+    {
+      id: 'decisions',
+      name: 'decisions & learnings',
+      sub: 'why choices were made',
+      tag: 'append',
+      access: 'every agent via MCP',
+      desc: 'Atomic one-sentence decisions with rationale, plus non-obvious fixes and pitfalls logged from real sessions so mistakes do not repeat.',
+      read: 'every agent before planning or building',
+      write: 'logged as events, consolidated after gate checks',
+      sample: 'kind: decision | learning\nsource: coding session or chat\nrule: keep numbers, dates and reason',
+      wall: false,
+    },
+    {
+      id: 'rules',
+      name: 'agent rules & style',
+      sub: 'tone, modes, area corrections',
+      tag: 'compiled',
+      access: 'loaded before every session',
+      desc: 'One master rules source compiled for Claude, Codex and Gemini, paired with short area rule lists distilled from my corrections.',
+      read: 'Claude, Codex, Gemini, web chats',
+      write: 'corrections append via gate; existing rules protected',
+      sample: 'modes: normal | grill | auto\nareas: projects, studies, writing, design\nauthorship: always my own git identity',
+      wall: false,
+    },
+    {
+      id: 'tasks',
+      name: 'tasks & schedule',
+      sub: 'Notion mirror, one owner',
+      tag: 'mirror',
+      access: 'read-only mirror in vault',
+      desc: 'Deterministic mirror of Notion tasks, deadlines, projects and exams. Notion owns task state; the vault never overwrites it.',
+      read: 'agents, session start card, ntfy scripts',
+      write: 'Notion only (new tasks added only after my yes)',
+      sample: 'owner: Notion (status, due date)\nvault writes: link + summary toggle\nloop guard: content hash check',
+      wall: false,
+    },
+    {
+      id: 'personal',
+      name: 'personal notes',
+      sub: 'journals and raw thoughts',
+      tag: 'mac only',
+      access: 'local Ollama model on Mac only',
+      desc: 'Personal writing stays on the Mac. Only a local Ollama model reads it so raw text never leaves the machine; cloud agents see only a gated view.',
+      read: 'local Ollama on Mac (raw); cloud sees gated summary only',
+      write: 'written by hand in Obsidian',
+      sample: 'model: local Ollama on Mac\ncloud access: raw text denied\noutput: gated summary view only',
+      wall: false,
+    },
+    {
+      id: 'private',
+      name: 'private wall',
+      sub: 'health, finances, grades',
+      tag: 'excluded',
+      access: 'never read by any AI or script',
+      desc: 'Sensitive personal files live outside git, outside every search index and outside all automation.',
+      read: 'only me, by hand',
+      write: 'only me, never synced or indexed',
+      sample: 'git: ignored\nMCP index: excluded\nautomation: zero access',
+      wall: true,
+    },
+  ];
+
+  const cloudSvg = document.getElementById('vault-cloud');
+  const threadsSvg = document.getElementById('vault-threads');
+  const listEl = document.getElementById('vault-list');
+  const inspectEl = document.getElementById('vault-inspect');
+  const accessEl = document.getElementById('vault-access');
+  const vTitleEl = document.getElementById('vault-title');
+  const vDescEl = document.getElementById('vault-desc');
+  const vReadEl = document.getElementById('vault-read');
+  const vWriteEl = document.getElementById('vault-write');
+  const vSampleEl = document.getElementById('vault-sample');
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs = {}) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  };
+
+  // Seeded organic dot-cloud around central vault core; 6 inner sectors + outer privacy ring
+  const CX = 170, CY = 170;
+  const ring = mk('circle', { class: 'vault-ring', id: 'vault-wall-ring', cx: CX, cy: CY, r: 132 });
+  cloudSvg.appendChild(ring);
+
+  const dotEls = [];
+  const golden = 2.399963229728653;
+  // 138 organic inner dots distributed across layers 0..5 by angular sector
+  for (let i = 0; i < 138; i++) {
+    const a = i * golden;
+    const wave = 1 + 0.14 * Math.sin(a * 3 + 0.6) + 0.08 * Math.cos(a * 2 - 0.4);
+    const r = (54 + Math.sqrt((i + 0.5) / 138) * 66) * wave;
+    const x = CX + r * Math.cos(a);
+    const y = CY + r * Math.sin(a);
+    const norm = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const sector = Math.min(5, Math.floor((norm / (Math.PI * 2)) * 6));
+    const size = 2.2 + (i % 3) * 0.7;
+    const dot = mk('circle', {
+      class: 'vault-dot',
+      cx: x.toFixed(1),
+      cy: y.toFixed(1),
+      r: size.toFixed(1),
+      'data-layer': sector,
+    });
+    dot.addEventListener('click', () => selectLayer(sector, true));
+    cloudSvg.appendChild(dot);
+    dotEls.push(dot);
+  }
+  // 24 outer dots outside the dashed privacy wall for layer 6 (private wall)
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2 + 0.13;
+    const r = 146 + (i % 3) * 6;
+    const x = CX + r * Math.cos(a);
+    const y = CY + r * Math.sin(a);
+    const dot = mk('circle', {
+      class: 'vault-dot wall-dot',
+      cx: x.toFixed(1),
+      cy: y.toFixed(1),
+      r: '2.4',
+      'data-layer': 6,
+    });
+    dot.addEventListener('click', () => selectLayer(6, true));
+    cloudSvg.appendChild(dot);
+    dotEls.push(dot);
+  }
+
+  // Hand-drawn-feeling central core circle
+  cloudSvg.appendChild(mk('circle', { class: 'vault-core', cx: CX, cy: CY, r: 42 }));
+  const coreLbl = mk('text', { class: 'vault-core-label', x: CX, y: CY - 1 });
+  coreLbl.textContent = 'vault';
+  const coreSub = mk('text', { class: 'vault-core-sub', x: CX, y: CY + 16 });
+  coreSub.textContent = '7 layers';
+  cloudSvg.appendChild(coreLbl);
+  cloudSvg.appendChild(coreSub);
+
+  // Build center layer rows
+  const rowEls = [];
+  LAYERS.forEach((layer, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vault-row';
+    btn.role = 'tab';
+    btn.setAttribute('aria-selected', 'false');
+    btn.innerHTML =
+      `<span class="vault-dot-ind" aria-hidden="true"></span>` +
+      `<span class="vault-row-text"><span class="vault-row-name">${layer.name}</span>` +
+      `<span class="vault-row-sub">${layer.sub}</span></span>` +
+      `<span class="vault-row-tag">${layer.tag}</span>`;
+    btn.addEventListener('click', () => selectLayer(idx, true));
+    listEl.appendChild(btn);
+    rowEls.push(btn);
+  });
+
+  // Curved Bezier threads connecting cloud edge to each row center
+  let activeLayer = 0;
+  const drawThreads = () => {
+    if (window.innerWidth <= 1020) return;
+    const tRect = threadsSvg.getBoundingClientRect();
+    if (!tRect.width || !tRect.height) return;
+    threadsSvg.setAttribute('viewBox', `0 0 ${Math.round(tRect.width)} ${Math.round(tRect.height)}`);
+    threadsSvg.innerHTML = '';
+    const midY = tRect.height / 2;
+    rowEls.forEach((row, idx) => {
+      const r = row.getBoundingClientRect();
+      const y2 = r.top + r.height / 2 - tRect.top;
+      const y1 = midY + (idx - 3) * 14;
+      const w = tRect.width;
+      const p = mk('path', {
+        class: `vault-thread${idx === activeLayer ? ' active' : ''}`,
+        d: `M 0 ${y1.toFixed(1)} C ${(w * 0.45).toFixed(1)} ${y1.toFixed(1)}, ${(w * 0.55).toFixed(1)} ${y2.toFixed(1)}, ${w.toFixed(1)} ${y2.toFixed(1)}`,
+        'data-thread': idx,
+      });
+      threadsSvg.appendChild(p);
+    });
+  };
+
+  const selectLayer = (idx, animate) => {
+    activeLayer = idx;
+    const layer = LAYERS[idx];
+    rowEls.forEach((r, i) => {
+      r.classList.toggle('active', i === idx);
+      r.setAttribute('aria-selected', String(i === idx));
+    });
+    dotEls.forEach(d => {
+      d.classList.toggle('active', Number(d.getAttribute('data-layer')) === idx);
+    });
+    ring.classList.toggle('active', layer.wall);
+    threadsSvg.querySelectorAll('.vault-thread').forEach(p => {
+      p.classList.toggle('active', Number(p.getAttribute('data-thread')) === idx);
+    });
+    accessEl.textContent = layer.access;
+    vTitleEl.textContent = layer.name;
+    vDescEl.textContent = layer.desc;
+    vReadEl.textContent = layer.read;
+    vWriteEl.textContent = layer.write;
+    vSampleEl.textContent = layer.sample;
+    if (animate && !reduced) {
+      inspectEl.classList.remove('step-in');
+      void inspectEl.offsetWidth;
+      inspectEl.classList.add('step-in');
+    }
+  };
+
+  selectLayer(0, false);
+  requestAnimationFrame(drawThreads);
+  window.addEventListener('resize', drawThreads);
 })();
 </script>
 </html>
