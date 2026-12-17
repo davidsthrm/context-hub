@@ -1,8 +1,8 @@
 # context hub – instructions for agents
 
-Public explainer of David's personal AI and knowledge system: one static page (`index.html`, served by GitHub Pages from `main`) and the README. The system itself lives in a private repo; this repo only describes it.
+Explainer of David's personal AI and knowledge system. The repo is private; only `index.html` and `assets/` are public, deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`. The system itself lives in another private repo; this one only describes it.
 
-## Public: what never goes in
+## The page is public: what never goes into it (or into assets/)
 - paths, file or folder names of the private vault, names of other private repos, URLs of private services, exact schedules beyond "four times a day", tokens or keys
 - personal data: health, money, grades, family, other people's details, David's surname
 - invented numbers, quotes or features: every claim is true today
