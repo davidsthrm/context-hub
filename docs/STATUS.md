@@ -1,2 +1,2 @@
 # Status
-Explainer page, hand-drawn flow sketch and README hero are ready locally; awaiting review, push to main and social preview upload.
+Full-width interactive explainer with inline hand-drawn walkthrough, ntfy previews, README hero and flow SVGs ready locally; awaiting review and push to main.

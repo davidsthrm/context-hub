@@ -19,5 +19,5 @@ The interactive explainer page, with deeper detail on each part and rule: [david
 **so far:** one vault, read by Claude, Codex, Gemini and a local model on my Mac, iPhone and iPad, and kept up to date four times a day.
 
 <sub>in daily use, the vault itself stays private<br>
-obsidian, notion api, github actions, cloudflare workers, mcp, ollama, python<br>
+obsidian, notion api, ntfy, github actions, cloudflare workers, mcp, ollama, python<br>
 fonts SIL OFL 1.1, see [NOTICE.md](NOTICE.md)</sub>

@@ -198,17 +198,27 @@ def soft_fill(t: Theme, x: float, y: float, w: float, h: float, rx: float = 6) -
 
 
 # ---------------------------------------------------------------- 1. Flow sketch (Excalifont)
-def flow(t: Theme) -> str:
-    """Hand-drawn flow: I write -> events -> sync four times a day -> vault -> agents and chats read it."""
+def flow(t: Theme, inline: bool = False) -> str:
+    """Hand-drawn flow: I write -> events -> sync four times a day -> vault -> agents and chats read it.
+
+    When inline=True, emits an interactive SVG wired to CSS tokens (--ink, --quiet, --accent)
+    for direct embedding in index.html so it works offline and on any preview server.
+    """
     W, H = 1020, 480
     s = Sketch(seed=17)
-    ink, quiet = t.ink, t.quiet
+    ink = "var(--ink)" if inline else t.ink
+    quiet = "var(--quiet)" if inline else t.quiet
+    accent = "var(--accent)" if inline else t.accent
+    fill_op = "var(--vault-fill)" if inline else str(t.fill_opacity)
     body: list[str] = []
 
-    def node(x, y, w, h, title, lines, accent_fill=False):
+    def node(box_id, jump, x, y, w, h, title, lines, accent_fill=False):
+        parts: list[str] = []
+        if inline:
+            parts.append(f'<rect class="node-bg" x="{x}" y="{y}" width="{w}" height="{h}" rx="8"/>')
         if accent_fill:
-            body.append(soft_fill(t, x + 2, y + 2, w - 4, h - 4))
-        body.append(s.box(x, y, w, h, ink))
+            parts.append(f'<rect x="{x + 2}" y="{y + 2}" width="{w - 4}" height="{h - 4}" rx="6" fill="{accent}" fill-opacity="{fill_op}"/>')
+        parts.append(f'<g class="node-frame">{s.box(x, y, w, h, ink)}</g>')
         EXCALI.fits(title, 25, w - 24)
         if len(lines) == 1:
             ty = y + h * 0.43
@@ -216,27 +226,34 @@ def flow(t: Theme) -> str:
             ty = y + 39
         else:
             ty = y + 36
-        body.append(EXCALI.text(title, x + w / 2, ty, 25, ink, "middle"))
+        parts.append(EXCALI.text(title, x + w / 2, ty, 25, ink, "middle"))
         sub_color = ink if accent_fill else quiet
-        sub_op = 0.72 if accent_fill else None
+        sub_op = 0.76 if accent_fill else None
         for idx, ln in enumerate(lines):
             EXCALI.fits(ln, 18.5, w - 24)
-            body.append(EXCALI.text(ln, x + w / 2, ty + 29 + idx * 24, 18.5, sub_color, "middle", opacity=sub_op))
+            parts.append(EXCALI.text(ln, x + w / 2, ty + 29 + idx * 24, 18.5, sub_color, "middle", opacity=sub_op))
+        if inline:
+            body.append(
+                f'<g class="flow-node" data-box="{box_id}" data-jump="{jump}" tabindex="0" role="button" '
+                f'aria-label="Inspect {escape(title)}">' + "".join(parts) + "</g>"
+            )
+        else:
+            body.extend(parts)
 
     # 1. I write (left)
-    node(24, 36, 256, 132, "i write", ["Obsidian notes", "Notion tasks", "chats and sessions"])
+    node("write", 0, 24, 36, 256, 132, "i write", ["Obsidian notes", "Notion tasks", "chats and sessions"])
 
     # 2. events (top middle)
-    node(346, 36, 328, 102, "events", ["short lines, append-only", "never edited"])
+    node("events", 1, 346, 36, 328, 102, "events", ["short lines, append-only", "never edited"])
 
     # 3. sync four times a day (center middle)
-    node(346, 184, 328, 108, "sync four times a day", ["reads Notion and repos", "model drafts, script merges"])
+    node("sync", 2, 346, 184, 328, 108, "sync four times a day", ["reads Notion and repos", "model drafts, script merges"])
 
     # 4. vault (bottom middle, accent fill)
-    node(346, 338, 328, 108, "vault", ["one private git repo", "plain markdown"], accent_fill=True)
+    node("vault", 5, 346, 338, 328, 108, "vault", ["one private git repo", "plain markdown"], accent_fill=True)
 
     # 5. agents and chats read it (right)
-    node(740, 310, 256, 136, "agents and chats", ["Claude, Codex, Gemini", "local model, phone", "all read through MCP"])
+    node("agents", 6, 740, 310, 256, 136, "agents and chats", ["Claude, Codex, Gemini", "local model, phone", "all read through MCP"])
 
     # Main flow arrows (strictly right and down)
     body.append(s.arrow(288, 88, 336, 88, ink))
@@ -257,6 +274,26 @@ def flow(t: Theme) -> str:
     # Subtle note: private files stay out
     EXCALI.fits("private files stay out", 17.5, 240)
     body.append(EXCALI.text("private files stay out", 152, 412, 17.5, quiet, "middle"))
+
+    if inline:
+        # Exact guide paths + single traveling accent dot for the interactive clickthrough
+        body.append(
+            '<g class="tour-signals" aria-hidden="true">'
+            '<path class="flow-path" id="path-write-events" d="M288 88 L336 88"/>'
+            '<path class="flow-path dash" id="path-write-sync" d="M152 176 Q152 238 336 238"/>'
+            '<path class="flow-path" id="path-events-sync" d="M510 146 L510 174"/>'
+            '<path class="flow-path" id="path-sync-vault" d="M510 300 L510 328"/>'
+            '<path class="flow-path" id="path-vault-agents" d="M682 392 L730 392"/>'
+            '<path class="flow-path dash" id="path-agents-events" d="M868 300 Q868 88 684 88"/>'
+            '<circle class="signal-dot" id="signal-dot" cx="-40" cy="-40" r="6"/>'
+            "</g>"
+        )
+        return (
+            f'<svg class="flow-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+            f'role="img" aria-label="Hand-drawn interactive flow of the context hub: notes, tasks and chats become append-only events, a sync runs four times a day to update one private vault, and every agent and chat reads from it through MCP.">'
+            f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
+            f"{''.join(body)}</svg>"
+        )
 
     return svg(
         W,
@@ -330,6 +367,22 @@ def hero(t: Theme) -> str:
     )
 
 
+def inject_inline_flow() -> None:
+    index_path = ROOT / "index.html"
+    if not index_path.exists():
+        return
+    html = index_path.read_text(encoding="utf-8")
+    start_marker = "<!-- flow-svg:start -->"
+    end_marker = "<!-- flow-svg:end -->"
+    if start_marker not in html or end_marker not in html:
+        return
+    inline_svg = flow(THEMES[0], inline=True)
+    before = html.split(start_marker, 1)[0]
+    after = html.split(end_marker, 1)[1]
+    index_path.write_text(f"{before}{start_marker}\n        {inline_svg}\n        {end_marker}{after}", encoding="utf-8")
+    print(f"updated inline flow SVG in {index_path.relative_to(ROOT)} ({len(inline_svg) // 1024} KB)")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for t in THEMES:
@@ -337,6 +390,7 @@ def main() -> None:
             path = OUT / f"{stem}-{t.name}.svg"
             path.write_text(fn(t), encoding="utf-8")
             print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size // 1024} KB)")
+    inject_inline_flow()
 
 
 if __name__ == "__main__":
