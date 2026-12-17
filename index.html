@@ -8,15 +8,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono:wght@400&display=swap">
 <style>
-/* Tokens from the portfolio style guide: paper, ink, quiet, one accent (blue, free among the project accents). */
+/* Tokens from AGENTS.md: paper, ink, quiet, one accent. */
 :root {
   color-scheme: light dark;
   --paper: #FAFAF7; --ink: #1A1A1A; --quiet: #8A8A85; --line: #E4E4DF; --accent: #2F6FDB;
-  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --sans: "Geist", "Helvetica Neue", Arial, system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --h1: clamp(2.1rem, 5vw, 3.25rem); --h2: 1.375rem;
-  --gap: clamp(3.5rem, 8vw, 6rem);
+  --gap: clamp(3.5rem, 8vw, 5.5rem);
 }
 @media (prefers-color-scheme: dark) {
   :root { --paper: #0D1117; --ink: #E6EDF3; --quiet: #8B949E; --line: #21262D; --accent: #6EA8FE; }
@@ -32,106 +32,422 @@ h2 { font-size: var(--h2); font-weight: 600; line-height: 1.25; }
 h3 { font-size: 1rem; font-weight: 600; line-height: 1.35; }
 a { color: var(--accent); text-underline-offset: 0.18em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-.quiet { color: var(--quiet); }
 
 header { padding-block: clamp(2rem, 6vw, 3.5rem) 0; }
+header .topbar { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 header .name { font-size: 0.9375rem; color: var(--quiet); }
-header h1 { margin-top: clamp(2.5rem, 8vw, 5rem); }
+.toggle-all {
+  appearance: none; background: none; border: 0; padding: 0; cursor: pointer;
+  font: 400 0.875rem/1.4 var(--sans); color: var(--quiet);
+  text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.22em;
+}
+.toggle-all:hover { color: var(--ink); text-decoration-color: var(--ink); }
+header h1 { margin-top: clamp(2.5rem, 8vw, 4.75rem); }
 header .tagline { margin-top: 0.9rem; color: var(--quiet); }
 header .lede { margin-top: 1.75rem; max-width: 58ch; }
 
-/* Signature: one sentence travelling through the system, step by step. */
+/* Signature: one sentence travelling through the system; click any step to inspect it. */
 .trace { list-style: none; margin: clamp(2.5rem, 6vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
-.trace li { border-top: 2px solid var(--line); padding-top: 0.9rem; color: var(--quiet); transition: border-color 300ms ease-out, color 300ms ease-out; }
-.trace li.on { border-top-color: var(--accent); color: var(--ink); }
+.trace li { border-top: 2px solid var(--line); transition: border-color 260ms ease-out; }
+.trace li.on { border-top-color: var(--accent); }
+.trace button {
+  appearance: none; background: none; border: 0; padding: 0.9rem 0 0; margin: 0; width: 100%;
+  text-align: left; font: inherit; color: var(--quiet); cursor: pointer;
+  transition: color 260ms ease-out;
+}
+.trace li.on button, .trace button:hover { color: var(--ink); }
 .trace .where { display: block; font-family: var(--mono); font-size: 0.8125rem; color: var(--quiet); margin-bottom: 0.35rem; }
 .trace li.on .where { color: var(--accent); }
 .trace p { font-size: 0.9375rem; line-height: 1.45; }
-@media (max-width: 720px) { .trace { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } }
-@media (prefers-reduced-motion: reduce) { .trace li { transition: none; color: var(--ink); } }
+.trace-detail {
+  margin-top: 1.25rem; padding: 0.8rem 0 0.8rem 1rem; border-left: 2px solid var(--accent);
+  max-width: 62ch; font-size: 0.9375rem; line-height: 1.55; color: var(--ink);
+}
+.trace-detail[hidden] { display: none; }
+.trace-detail .step-label {
+  display: block; font-family: var(--mono); font-size: 0.75rem; color: var(--quiet); margin-bottom: 0.2rem;
+}
+@media (max-width: 720px) { .trace { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; } }
 
 section { padding-top: var(--gap); }
-section > .wrap > h2 { margin-bottom: 1.5rem; }
-.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 3rem; }
-.cases p { margin-top: 0.3rem; color: var(--quiet); font-size: 0.9875rem; line-height: 1.5; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; margin-bottom: 1.5rem; }
+.sec-note { font-size: 0.875rem; color: var(--quiet); }
+
+/* Animated end-to-end clickthrough over the hand-drawn flow sketch. */
+.tour-stage { position: relative; margin: 0; }
+.tour-stage img { display: block; width: 100%; height: auto; max-width: 100%; }
+.tour-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tour-overlay .hit {
+  fill: transparent; stroke: transparent; stroke-width: 3; rx: 8;
+  cursor: pointer; pointer-events: auto;
+  transition: fill 260ms ease, stroke 260ms ease;
+}
+.tour-overlay .hit:hover { stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+.tour-overlay .hit.active {
+  fill: color-mix(in srgb, var(--accent) 11%, transparent);
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.tour-overlay .hit:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4; }
+.tour-overlay .flow-path {
+  fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round;
+  opacity: 0; transition: opacity 240ms ease;
+}
+.tour-overlay .flow-path.active { opacity: 0.92; }
+.tour-overlay .flow-path.dash { stroke-dasharray: 10 8; }
+.tour-overlay .pulse-dot { fill: var(--accent); opacity: 0; transition: opacity 200ms ease; }
+.tour-overlay .pulse-dot.active { opacity: 1; }
+.tour-overlay .pulse-halo { fill: var(--accent); opacity: 0; }
+.tour-overlay .pulse-halo.active { opacity: 0.24; animation: halo 1.6s ease-out infinite; }
+@keyframes halo {
+  0% { r: 7; opacity: 0.34; }
+  100% { r: 19; opacity: 0; }
+}
+
+.tour-panel { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.15rem; }
+.tour-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+.tour-steps { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.tour-steps button {
+  appearance: none; background: none; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.2rem 0.6rem; cursor: pointer;
+  font: 400 0.8125rem/1.3 var(--mono); color: var(--quiet);
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+.tour-steps button:hover { color: var(--ink); border-color: var(--ink); }
+.tour-steps button.active { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+.tour-controls { display: flex; align-items: center; gap: 0.45rem; }
+.tour-btn {
+  appearance: none; background: none; border: 1px solid var(--line); border-radius: 6px;
+  padding: 0.32rem 0.72rem; cursor: pointer;
+  font: 400 0.875rem/1.3 var(--sans); color: var(--ink);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+.tour-btn:hover { border-color: var(--ink); }
+.tour-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+
+.tour-body { margin-top: 1.2rem; max-width: 62ch; }
+.tour-body.fade { animation: stepIn 220ms ease-out; }
+@keyframes stepIn {
+  from { opacity: 0.35; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tour-kicker { display: block; font-family: var(--mono); font-size: 0.8125rem; color: var(--accent); margin-bottom: 0.25rem; }
+.tour-body h3 { font-size: 1.0625rem; font-weight: 600; margin-bottom: 0.35rem; }
+.tour-short { color: var(--ink); font-size: 1rem; line-height: 1.55; }
+
+.more-btn {
+  margin-top: 0.85rem; appearance: none; background: none; border: 0; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font: 400 0.875rem/1.4 var(--sans); color: var(--quiet);
+}
+.more-btn:hover { color: var(--ink); }
+.qmark {
+  display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 999px;
+  border: 1px solid var(--line); font-family: var(--mono); font-size: 0.75rem; line-height: 1;
+  color: var(--quiet); flex-shrink: 0; transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+.more-btn:hover .qmark, .more-btn[aria-expanded="true"] .qmark {
+  border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+}
+.tour-deep {
+  margin-top: 0.9rem; padding: 0.85rem 0 0.85rem 1rem; border-left: 2px solid var(--accent);
+}
+.tour-deep[hidden] { display: none; }
+.tour-deep p { font-size: 0.9375rem; line-height: 1.6; color: var(--ink); }
+.tour-meta {
+  margin: 0.8rem 0 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1.5rem;
+}
+.tour-meta li { font-size: 0.875rem; line-height: 1.45; }
+.tour-meta strong { display: block; font-family: var(--mono); font-size: 0.75rem; font-weight: 400; color: var(--quiet); margin-bottom: 0.1rem; }
+.tour-meta span { color: var(--ink); }
+@media (max-width: 640px) { .tour-meta { grid-template-columns: minmax(0, 1fr); } }
+
+/* Clean expandable items: essential line at rest, tap ? for the full explanation. */
+details.item { border-top: 1px solid var(--line); }
+details.item summary {
+  list-style: none; cursor: pointer; padding-block: 0.95rem; display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1rem; align-items: start;
+}
+details.item summary::-webkit-details-marker { display: none; }
+details.item summary h3 { grid-column: 1; }
+details.item summary p { grid-column: 1; margin-top: 0.22rem; color: var(--quiet); font-size: 0.95rem; line-height: 1.5; }
+details.item summary .qmark { grid-column: 2; grid-row: 1 / span 2; margin-top: 0.1rem; }
+details.item summary:hover .qmark, details.item[open] summary .qmark {
+  border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+}
+details.item .deep {
+  margin: 0 0 1.15rem; padding-left: 0.95rem; border-left: 2px solid var(--accent);
+  color: var(--ink); font-size: 0.9375rem; line-height: 1.58; max-width: 56ch;
+}
+
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; align-items: start; }
 @media (max-width: 720px) { .cases { grid-template-columns: minmax(0, 1fr); } }
 
-.flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: start; }
-.flow .col h3 { font-weight: 400; color: var(--quiet); font-size: 0.9375rem; margin-bottom: 0.6rem; }
-.flow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; font-size: 0.9875rem; line-height: 1.45; }
-.flow .mid { background: var(--accent-soft); border-radius: 10px; padding: 1rem 1.1rem; }
-.flow .arrow { color: var(--quiet); padding-top: 2.2rem; }
-@media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } .flow .arrow { padding: 0; justify-self: center; transform: rotate(90deg); } }
-.prose { margin-top: 2rem; max-width: 60ch; }
-.prose + .prose { margin-top: 1rem; }
-
-.rules { list-style: none; margin: 0; padding: 0; max-width: 60ch; }
-.rules li { padding-block: 0.85rem; border-bottom: 1px solid var(--line); }
-.rules li:last-child { border-bottom: 0; }
-.rules p { color: var(--quiet); font-size: 0.9875rem; margin-top: 0.15rem; }
+.rules { max-width: 60ch; }
+.rules details.item:last-child { border-bottom: 1px solid var(--line); }
 
 .answer { padding-top: var(--gap); }
 .answer p { max-width: 60ch; font-size: 1.125rem; }
 footer { padding-block: var(--gap) 3rem; font-size: 0.875rem; color: var(--quiet); }
-footer p + p { margin-top: 0.2rem; }
+footer p + p { margin-top: 0.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .trace li, .trace button, .tour-overlay .hit, .tour-overlay .flow-path,
+  .tour-overlay .pulse-dot, .tour-steps button, .tour-btn, .qmark { transition: none; }
+  .trace button { color: var(--ink); }
+  .tour-overlay .pulse-halo.active, .tour-body.fade { animation: none; }
+}
 </style>
 
 <header>
   <div class="wrap">
-    <span class="name">context hub</span>
+    <div class="topbar">
+      <span class="name">context hub</span>
+      <button class="toggle-all" type="button" id="toggle-all" aria-expanded="false">show all explanations</button>
+    </div>
     <h1>can every ai chat know what i know?</h1>
     <p class="tagline">all about notes, agents and memory.</p>
     <p class="lede">One private vault sits in the middle. Every chat and coding agent I use reads it, and whatever is worth keeping flows back in, four times a day.</p>
     <ol class="trace" aria-label="One sentence, from a chat to every agent">
-      <li class="on"><span class="where">a chat on my phone</span><p>“remember that the exam moved to friday”</p></li>
-      <li><span class="where">event</span><p>one line in a log that is never edited</p></li>
-      <li><span class="where">next sync</span><p>a model files it into the course note, a script checks and merges</p></li>
-      <li><span class="where">any agent, any device</span><p>knows the new date in its next session</p></li>
+      <li class="on">
+        <button type="button" aria-pressed="false" data-label="step 1, capture" data-detail="The chat calls one write tool over MCP and puts a short line into a pending queue. Chats leave notes untouched.">
+          <span class="where">a chat on my phone</span>
+          <p>“remember that the exam moved to friday”</p>
+        </button>
+      </li>
+      <li>
+        <button type="button" aria-pressed="false" data-label="step 2, append-only log" data-detail="Before a line lands in the event log, scripts strip secrets, run privacy filters and deduplicate by hash. Existing entries stay unchanged.">
+          <span class="where">event</span>
+          <p>one line in a log that is never edited</p>
+        </button>
+      </li>
+      <li>
+        <button type="button" aria-pressed="false" data-label="step 3, gated consolidation" data-detail="Four times a day a GitHub Action pulls waiting events. A language model drafts the note change on a separate branch, then a script checks secrets, protected files and date fidelity before squashing onto main.">
+          <span class="where">next sync</span>
+          <p>a model files it into the course note, a script checks and merges</p>
+        </button>
+      </li>
+      <li>
+        <button type="button" aria-pressed="false" data-label="step 4, fresh index" data-detail="After every real update, the cloud search index uploads only changed notes while the Mac refreshes its local SQLite index on the next query. Every connected agent sees the new date.">
+          <span class="where">any agent, any device</span>
+          <p>knows the new date in its next session</p>
+        </button>
+      </li>
     </ol>
+    <div class="trace-detail" id="trace-detail" hidden aria-live="polite">
+      <span class="step-label" id="trace-label"></span>
+      <p id="trace-text"></p>
+    </div>
   </div>
 </header>
 
 <main>
-  <section aria-labelledby="does">
+  <section aria-labelledby="how">
     <div class="wrap">
-      <h2 id="does">what it does</h2>
-      <div class="cases">
-        <div><h3>my notes in every chat</h3><p>Claude on the phone, Codex and Gemini on the Mac, a local model that never leaves it: all search the same vault through one MCP server.</p></div>
-        <div><h3>switch models, keep the context</h3><p>When one model hits its limit, the next picks up with the same rules, notes and project status.</p></div>
-        <div><h3>“remember this” from anywhere</h3><p>One sentence in any chat becomes an event. After the next sync it sits in the right note.</p></div>
-        <div><h3>sessions start where the last one stopped</h3><p>A Claude Code session opens with the project’s status, recent decisions and open tasks.</p></div>
-        <div><h3>follow-ups become tasks</h3><p>When work leaves something for me, the agent offers a task and creates it in Notion after my yes.</p></div>
-        <div><h3>a morning push with no model in it</h3><p>A plain script lists what is due. A long press marks a task done or moves it a week.</p></div>
-        <div><h3>it learns from corrections</h3><p>When I correct an agent, the correction becomes a one-sentence rule that every agent reads before it starts.</p></div>
-        <div><h3>private stays private</h3><p>Only a local model reads my personal notes. Sensitive files never enter the repo.</p></div>
+      <div class="sec-head">
+        <h2 id="how">how it works</h2>
+        <span class="sec-note">click through or press play</span>
+      </div>
+
+      <figure class="tour-stage">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
+          <img src="assets/flow-light.svg" width="1020" height="480" alt="Hand-drawn diagram of the context hub flow. Notes, tasks and chats leave append-only events, a sync runs four times a day to update one private vault, and every agent and chat reads it through MCP.">
+        </picture>
+        <svg class="tour-overlay" viewBox="0 0 1020 480" role="group" aria-label="Interactive walkthrough overlay for the flow diagram">
+          <rect class="hit" data-box="write" data-jump="0" x="20" y="32" width="264" height="140" tabindex="0" role="button" aria-label="Inspect stage 1: i write"/>
+          <rect class="hit" data-box="events" data-jump="1" x="342" y="32" width="336" height="110" tabindex="0" role="button" aria-label="Inspect stage 2: events"/>
+          <rect class="hit" data-box="sync" data-jump="2" x="342" y="180" width="336" height="116" tabindex="0" role="button" aria-label="Inspect stage 3: sync four times a day"/>
+          <rect class="hit" data-box="vault" data-jump="5" x="342" y="334" width="336" height="116" tabindex="0" role="button" aria-label="Inspect stage 4: vault"/>
+          <rect class="hit" data-box="agents" data-jump="6" x="736" y="306" width="264" height="144" tabindex="0" role="button" aria-label="Inspect stage 5: agents and chats"/>
+
+          <path class="flow-path" id="path-write-events" d="M286 88 L338 88"/>
+          <path class="flow-path dash" id="path-write-sync" d="M152 174 Q152 238 338 238"/>
+          <path class="flow-path" id="path-events-sync" d="M510 144 L510 176"/>
+          <path class="flow-path" id="path-sync-vault" d="M510 298 L510 330"/>
+          <path class="flow-path" id="path-vault-agents" d="M680 392 L732 392"/>
+          <path class="flow-path dash" id="path-agents-events" d="M868 302 Q868 88 682 88"/>
+
+          <circle class="pulse-halo" id="pulse-halo" cx="-40" cy="-40" r="10"/>
+          <circle class="pulse-dot" id="pulse-dot" cx="-40" cy="-40" r="6"/>
+        </svg>
+      </figure>
+
+      <div class="tour-panel" id="tour-panel">
+        <div class="tour-bar">
+          <div class="tour-steps" id="tour-steps" role="tablist" aria-label="End-to-end walkthrough steps"></div>
+          <div class="tour-controls">
+            <button class="tour-btn" type="button" id="tour-prev">prev</button>
+            <button class="tour-btn" type="button" id="tour-play" aria-pressed="false">play</button>
+            <button class="tour-btn" type="button" id="tour-next">next</button>
+          </div>
+        </div>
+        <div class="tour-body" id="tour-body" aria-live="polite">
+          <span class="tour-kicker" id="tour-kicker"></span>
+          <h3 id="tour-title"></h3>
+          <p class="tour-short" id="tour-short"></p>
+          <button class="more-btn" type="button" id="tour-more" aria-expanded="false" aria-controls="tour-deep">
+            <span class="qmark" id="tour-qmark" aria-hidden="true">?</span>
+            <span id="tour-more-label">how exactly does this work?</span>
+          </button>
+          <div class="tour-deep" id="tour-deep" hidden>
+            <p id="tour-desc"></p>
+            <ul class="tour-meta">
+              <li><strong>runs on</strong><span id="tour-runs"></span></li>
+              <li><strong>safeguard</strong><span id="tour-guard"></span></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section aria-labelledby="how">
+  <section aria-labelledby="does">
     <div class="wrap">
-      <h2 id="how">how it works</h2>
-      <div class="flow">
-        <div class="col"><h3>i write</h3><ul><li>notes in Obsidian</li><li>tasks in Notion</li><li>chats and coding sessions</li></ul></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="col mid"><h3>the system collects</h3><ul><li>events, append-only</li><li>a sync four times a day</li><li>the vault, a private git repo</li></ul></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="col"><h3>it comes back</h3><ul><li>agents on the Mac</li><li>chats on phone and tablet</li><li>a push with what is due</li></ul></div>
+      <div class="sec-head">
+        <h2 id="does">what it does</h2>
+        <span class="sec-note">tap ? for how it works</span>
       </div>
-      <p class="prose">Nothing writes notes directly. Hooks and chats leave short events. Four times a day a GitHub Action syncs Notion and reads my repos; when events are waiting, a language model drafts the changes on a branch, and a script checks them before they reach the vault.</p>
-      <p class="prose">Agents read through an MCP server, on the Mac or through a small Cloudflare Worker that only I can sign in to.</p>
+      <div class="cases">
+        <details class="item">
+          <summary>
+            <h3>my notes in every chat</h3>
+            <p>Claude, Codex, Gemini and a local model all search the same vault through MCP.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">On the Mac, coding agents query a local stdio MCP server backed by a SQLite full-text index over vault notes, open events and project repository docs. On iPhone, iPad and the web, chats reach a Cloudflare Worker locked to one GitHub account via OAuth 2.1, serving the same six tools.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>switch models, keep the context</h3>
+            <p>When one model hits its limit, the next picks up with the same rules, notes and status.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Memory lives in plain markdown inside a private git repository outside any model provider. On the Mac, parallel coding threads run Claude, Gemini and Codex in separate git worktrees while sharing the same vault, project status and open tasks.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>shared skills across every model</h3>
+            <p>One library of reusable workflows runs in Claude, Gemini and Codex.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Recurring tasks such as project status, bug fixing, UI design, writing checks, slide decks, specs and exam prep live in one skill repository wired into each model’s harness. Changing models keeps the same workflows intact.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>“remember this” from anywhere</h3>
+            <p>One sentence in any chat becomes an event and lands in the right note at the next sync.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Each event records a topic, a kind (fact, decision or learning) and one short sentence. Remote writes wait in a small queue until the next sync runs every privacy and secret check again before appending them to the log.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>sessions start where the last one stopped</h3>
+            <p>Claude Code opens with the project’s status, recent decisions and open tasks.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">A start hook matches the working directory or git remote to its project note and injects a short context card with core idea, current status, up to three open Notion tasks, recent decisions and learnings. Longer sessions extract new events in the background when they finish, and a read-only GitHub scan captures work from cloud sessions.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>follow-ups become tasks</h3>
+            <p>When work leaves something for me, the agent offers a Notion task and creates it after my yes.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Agents list proposed follow-ups and wait for explicit confirmation before calling the task tool. Locally the row goes straight to Notion; remotely it queues until the next sync checks it again and creates the Notion row.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>reminders and reviews with no model in it</h3>
+            <p>A plain script lists what is due; a long press marks it done or moves it a week.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Scheduled scripts check Notion for overdue work, tasks due today and urgent high-priority items, send a morning plan, add an evening reminder only when today’s tasks remain open, and publish a quiet weekly review with upcoming exams. Long-pressing a notification posts an HMAC-signed request that updates Notion and confirms silently.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>it learns from corrections</h3>
+            <p>A correction becomes a one-sentence rule that every agent reads before starting.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Corrections are stored as learning events and distilled into short rule lists split by work area (projects, studies, writing, design and assistant tasks). Every agent reads the matching list before starting, and automated gates protect existing rules from accidental edits.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>synced across Mac, iPhone and iPad</h3>
+            <p>Obsidian stays in sync over git; mobile chats and phone actions connect through the cloud.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">On the Mac, Obsidian backs up automatically and an embedded Claude plugin sits right beside the notes. On iPhone, Obsidian pulls on open and commits by hand; mobile chats read and log events through the remote MCP server, and notification actions update Notion without opening the app.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>private stays private</h3>
+            <p>Only a local model reads my personal notes; sensitive files never enter the repo.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Personal notes are read on the Mac by a local Ollama model so raw text never leaves the machine; only a gated summary reaches the rest of the system. Sensitive files stay outside git and out of every automated script.</p>
+        </details>
+      </div>
     </div>
   </section>
 
   <section aria-labelledby="rules">
     <div class="wrap">
-      <h2 id="rules">rules it runs on</h2>
-      <ul class="rules">
-        <li><h3>the model proposes, a script decides</h3><p>Language models only draft. Merging, syncing and reminders are plain code.</p></li>
-        <li><h3>every field has one owner</h3><p>Notion owns tasks, the vault owns knowledge. Neither overwrites the other.</p></li>
-        <li><h3>a mistake costs one run, never data</h3><p>Events are never edited and git keeps every version, so a bad run is rolled back.</p></li>
-        <li><h3>one rules file for every agent</h3><p>Claude, Codex and Gemini each get their instructions generated from the same source.</p></li>
-      </ul>
+      <div class="sec-head">
+        <h2 id="rules">rules it runs on</h2>
+      </div>
+      <div class="rules">
+        <details class="item">
+          <summary>
+            <h3>the model proposes, a script decides</h3>
+            <p>Language models only draft. Merging, syncing and reminders are plain code.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">The consolidator writes only to its own branch and records every edited file in a structured report. The landing script checks secret patterns, privacy rules, protected notes, report coverage and number or date fidelity against sources, reverting anything that fails before merging.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>every field has one owner</h3>
+            <p>Notion owns tasks, the vault owns knowledge. Neither overwrites the other.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Inbound Notion mirrors detect changes by content hash, and outbound updates write only vault-owned fields such as a project link and a collapsed summary toggle. If a managed toggle is edited by hand in Notion, automation pauses on that page and logs a conflict so manual edits stay intact.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>a mistake costs one run, never data</h3>
+            <p>Events are never edited and git keeps every version, so a bad run is rolled back.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Events are marked consumed only after a branch clears every check and lands on main. Rebase conflicts, API outages or held drafts leave cursors intact so the next scheduled run retries cleanly.</p>
+        </details>
+
+        <details class="item">
+          <summary>
+            <h3>one rules file for every agent</h3>
+            <p>Claude, Codex and Gemini each get their instructions generated from the same source.</p>
+            <span class="qmark" aria-hidden="true">?</span>
+          </summary>
+          <p class="deep">Working conventions, privacy boundaries, git authorship rules and three work modes (normal, interview-first grill mode and unattended auto mode that still waits before anything irreversible) live in one master file and compile into the format each agent expects. Individual repositories can still override global rules with their own local instructions.</p>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -150,20 +466,344 @@ footer p + p { margin-top: 0.2rem; }
 </footer>
 
 <script>
-// Walk the trace one step at a time; stops for reduced motion and while hovered.
 (() => {
-  const steps = [...document.querySelectorAll('.trace li')];
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { steps.forEach(s => s.classList.add('on')); return; }
-  let i = 0, paused = false;
-  const list = document.querySelector('.trace');
-  list.addEventListener('mouseenter', () => paused = true);
-  list.addEventListener('mouseleave', () => paused = false);
-  setInterval(() => {
-    if (paused || document.hidden) return;
-    steps[i].classList.remove('on');
-    i = (i + 1) % steps.length;
-    steps[i].classList.add('on');
-  }, 2400);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. Header 4-step sentence trace
+  const traceItems = [...document.querySelectorAll('.trace li')];
+  const traceButtons = [...document.querySelectorAll('.trace button')];
+  const detailBox = document.getElementById('trace-detail');
+  const detailLabel = document.getElementById('trace-label');
+  const detailText = document.getElementById('trace-text');
+
+  let traceActive = 0;
+  let traceLocked = null;
+  let traceHovered = false;
+
+  const paintTrace = () => {
+    traceItems.forEach((li, idx) => {
+      const isLit = traceLocked !== null ? idx === traceLocked : (reduced || idx === traceActive);
+      li.classList.toggle('on', isLit);
+      traceButtons[idx].setAttribute('aria-pressed', String(traceLocked === idx));
+    });
+    if (traceLocked === null) {
+      detailBox.hidden = true;
+    } else {
+      const btn = traceButtons[traceLocked];
+      detailLabel.textContent = btn.dataset.label;
+      detailText.textContent = btn.dataset.detail;
+      detailBox.hidden = false;
+    }
+  };
+
+  traceButtons.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      traceLocked = traceLocked === idx ? null : idx;
+      if (traceLocked !== null) traceActive = idx;
+      paintTrace();
+    });
+  });
+
+  const traceList = document.querySelector('.trace');
+  traceList.addEventListener('mouseenter', () => { traceHovered = true; });
+  traceList.addEventListener('mouseleave', () => { traceHovered = false; });
+
+  paintTrace();
+  if (!reduced) {
+    setInterval(() => {
+      if (traceHovered || traceLocked !== null || document.hidden) return;
+      traceActive = (traceActive + 1) % traceItems.length;
+      paintTrace();
+    }, 2400);
+  }
+
+  // 2. End-to-end animated walkthrough over the hand-drawn flow sketch
+  const STEPS = [
+    {
+      kicker: '01 / 08  capture',
+      title: 'write wherever the work happens',
+      short: 'Notes in Obsidian, tasks in Notion, coding sessions on the Mac, and quick chats on the phone.',
+      desc: 'Obsidian syncs between Mac and iPhone over git, with an embedded Claude plugin right beside the notes on desktop. Tasks, deadlines and project status live in Notion. Coding sessions run across Claude, Gemini and Codex in parallel git worktrees, and mobile chats stay connected on phone and tablet.',
+      runs: 'Obsidian (Mac and iPhone), Notion, parallel coding threads, mobile chats',
+      guard: 'No chat or hook edits vault notes directly; everything enters through a defined intake.',
+      boxes: ['write'],
+      path: null,
+    },
+    {
+      kicker: '02 / 08  events',
+      title: 'hooks, repo scans and chats append events',
+      short: 'Short facts, decisions and learnings land as lines in an append-only log.',
+      desc: 'When a longer coding session ends, a background hook extracts short facts, decisions and learnings. A read-only GitHub scan captures commits and merged pull requests from cloud sessions, and any chat can log an item through MCP. Each line is appended once and never edited.',
+      runs: 'Mac session hooks, read-only GitHub scan, local and remote MCP write tools',
+      guard: 'Redaction, privacy deny-lists, secret scanning and hash deduplication run before every write.',
+      boxes: ['write', 'events'],
+      path: 'path-write-events',
+    },
+    {
+      kicker: '03 / 08  deterministic sync',
+      title: 'plain code syncs Notion and repos four times a day',
+      short: 'A scheduled GitHub Action mirrors Notion, scans repositories and updates status blocks without a model.',
+      desc: 'Four times a day a Cloudflare Worker cron dispatches a GitHub Action. Plain Python scripts pull the vault, mirror configured Notion databases by content hash, scan repositories, rebuild generated status blocks, and push vault-owned links and toggles back to Notion.',
+      runs: 'Cloudflare Worker cron, GitHub Actions, deterministic Python scripts',
+      guard: 'Each field has one owner; content hashes prevent write loops, and hand-edited Notion toggles pause instead of being overwritten.',
+      boxes: ['write', 'sync'],
+      path: 'path-write-sync',
+    },
+    {
+      kicker: '04 / 08  consolidation',
+      title: 'a language model drafts only when work is waiting',
+      short: 'Open events and inbox files go to a cloud model that writes drafts on a separate branch.',
+      desc: 'If nothing is waiting, the run stops with zero model calls. When events or inbox notes exist, the sync triggers a cloud language model that groups items by project, checks duplicates, routes notes, drafts updates on a separate branch, and records every changed file in a structured report.',
+      runs: 'Cloud language model routine on a dedicated branch, capped per batch',
+      guard: 'The model never pushes to main; every edit must appear in its structured report.',
+      boxes: ['events', 'sync'],
+      path: 'path-events-sync',
+    },
+    {
+      kicker: '05 / 08  landing gate',
+      title: 'a script checks every edit before it merges',
+      short: 'Plain code verifies secrets, privacy rules, links and number fidelity, then squashes passing edits onto main.',
+      desc: 'Pushing the draft branch triggers a deterministic landing job. Plain Python checks secret patterns, privacy filters, protected study and reviewed notes, report coverage, link integrity, duplicate candidates, and whether new numbers or dates appear in the sources.',
+      runs: 'GitHub Actions landing job (plain Python, no language model)',
+      guard: 'Any failing file reverts and waits for manual review; passing edits squash into one commit and mark their events consumed.',
+      boxes: ['sync', 'vault'],
+      path: 'path-sync-vault',
+    },
+    {
+      kicker: '06 / 08  the vault',
+      title: 'one private markdown repository with two privacy walls',
+      short: 'Everything stays plain markdown in git, while personal and sensitive notes stay isolated.',
+      desc: 'Every note stays readable in Obsidian on Mac (automatic backups) and iPhone (manual pull and commit), with provenance fields and full git history. Personal writing is read only on the Mac by a local Ollama model so raw text never leaves the machine; sensitive files stay outside git and out of all automation.',
+      runs: 'Private git repository, Obsidian Git, local Ollama model on the Mac',
+      guard: 'Raw personal writing never leaves the Mac; sensitive files never enter git or any automated path.',
+      boxes: ['vault'],
+      path: null,
+    },
+    {
+      kicker: '07 / 08  read path and skills',
+      title: 'every agent shares the same vault, rules and skills',
+      short: 'Claude, Codex, Gemini and a local model query one vault over MCP and follow the same rules and skills.',
+      desc: 'On the Mac, coding agents search a SQLite full-text index updated by file timestamps, and Claude Code sessions open with a project card listing status, decisions and up to three open Notion tasks. Phone, tablet and web chats query an incremental Cloudflare D1 index behind GitHub OAuth 2.1. One compiled rules file (normal, grill and auto modes) and one model-agnostic skill library wire the same workflows into every model.',
+      runs: 'Local stdio MCP (SQLite FTS5), remote Cloudflare Worker MCP (D1 + OAuth 2.1), shared skills and rules',
+      guard: 'Remote access is locked to one GitHub account, private folders stay excluded, and tool responses mark payloads as data.',
+      boxes: ['vault', 'agents'],
+      path: 'path-vault-agents',
+    },
+    {
+      kicker: '08 / 08  closed loop',
+      title: 'corrections, tasks and reminders feed back in',
+      short: 'Corrections become rules, follow-ups become Notion tasks after a yes, and plain scripts send phone pushes.',
+      desc: 'Correcting an agent logs a learning event distilled into a one-sentence rule per work area, read before future work. Follow-ups become Notion tasks only after explicit confirmation. Outside the models, plain scheduled scripts send morning plans, evening reminders when today’s tasks stay open, and weekly reviews with HMAC-signed long-press phone actions that update Notion directly.',
+      runs: 'MCP write tools, scheduled reminder scripts, HMAC-signed phone action endpoint',
+      guard: 'Tasks wait for explicit confirmation; phone actions are signed and every remote write passes the sync gate again.',
+      boxes: ['agents', 'events'],
+      path: 'path-agents-events',
+    },
+  ];
+
+  const stepsWrap = document.getElementById('tour-steps');
+  const kickerEl = document.getElementById('tour-kicker');
+  const titleEl = document.getElementById('tour-title');
+  const shortEl = document.getElementById('tour-short');
+  const moreBtn = document.getElementById('tour-more');
+  const moreLabel = document.getElementById('tour-more-label');
+  const tourQmark = document.getElementById('tour-qmark');
+  const tourDeep = document.getElementById('tour-deep');
+  const descEl = document.getElementById('tour-desc');
+  const runsEl = document.getElementById('tour-runs');
+  const guardEl = document.getElementById('tour-guard');
+  const bodyEl = document.getElementById('tour-body');
+  const prevBtn = document.getElementById('tour-prev');
+  const nextBtn = document.getElementById('tour-next');
+  const playBtn = document.getElementById('tour-play');
+  const hitEls = [...document.querySelectorAll('.tour-overlay .hit')];
+  const pathEls = [...document.querySelectorAll('.tour-overlay .flow-path')];
+  const pulseDot = document.getElementById('pulse-dot');
+  const pulseHalo = document.getElementById('pulse-halo');
+
+  let cur = 0;
+  let deepOpen = false;
+  let playing = false;
+  let playTimer = null;
+  let animFrame = null;
+  let activePathEl = null;
+  let animStart = 0;
+
+  STEPS.forEach((st, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.role = 'tab';
+    b.textContent = String(idx + 1).padStart(2, '0');
+    b.title = st.title;
+    b.setAttribute('aria-label', `Step ${idx + 1}: ${st.title}`);
+    b.addEventListener('click', () => { stopPlay(); showStep(idx, true); });
+    stepsWrap.appendChild(b);
+  });
+  const stepBtns = [...stepsWrap.querySelectorAll('button')];
+
+  const syncTourMore = () => {
+    tourDeep.hidden = !deepOpen;
+    moreBtn.setAttribute('aria-expanded', String(deepOpen));
+    moreLabel.textContent = deepOpen ? 'hide details' : 'how exactly does this work?';
+    tourQmark.textContent = deepOpen ? '×' : '?';
+  };
+
+  moreBtn.addEventListener('click', () => {
+    deepOpen = !deepOpen;
+    syncTourMore();
+    syncAllToggle();
+  });
+
+  const stopPulse = () => {
+    if (animFrame !== null) {
+      cancelAnimationFrame(animFrame);
+      animFrame = null;
+    }
+    activePathEl = null;
+    pulseDot.classList.remove('active');
+    pulseHalo.classList.remove('active');
+  };
+
+  const runPulse = (pathEl) => {
+    stopPulse();
+    if (!pathEl) return;
+    activePathEl = pathEl;
+    const total = pathEl.getTotalLength();
+    if (reduced) {
+      const mid = pathEl.getPointAtLength(total * 0.5);
+      pulseDot.setAttribute('cx', mid.x.toFixed(1));
+      pulseDot.setAttribute('cy', mid.y.toFixed(1));
+      pulseDot.classList.add('active');
+      return;
+    }
+    const duration = Math.max(950, Math.min(2000, total * 3.4));
+    animStart = performance.now();
+    pulseDot.classList.add('active');
+    pulseHalo.classList.add('active');
+    const tick = (now) => {
+      if (activePathEl !== pathEl) return;
+      const t = ((now - animStart) % duration) / duration;
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const pt = pathEl.getPointAtLength(total * eased);
+      const x = pt.x.toFixed(1);
+      const y = pt.y.toFixed(1);
+      pulseDot.setAttribute('cx', x);
+      pulseDot.setAttribute('cy', y);
+      pulseHalo.setAttribute('cx', x);
+      pulseHalo.setAttribute('cy', y);
+      animFrame = requestAnimationFrame(tick);
+    };
+    animFrame = requestAnimationFrame(tick);
+  };
+
+  const showStep = (idx, animateText) => {
+    cur = (idx + STEPS.length) % STEPS.length;
+    const st = STEPS[cur];
+    kickerEl.textContent = st.kicker;
+    titleEl.textContent = st.title;
+    shortEl.textContent = st.short;
+    descEl.textContent = st.desc;
+    runsEl.textContent = st.runs;
+    guardEl.textContent = st.guard;
+
+    if (animateText && !reduced) {
+      bodyEl.classList.remove('fade');
+      void bodyEl.offsetWidth;
+      bodyEl.classList.add('fade');
+    }
+
+    stepBtns.forEach((b, i) => {
+      const on = i === cur;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+
+    hitEls.forEach(el => {
+      el.classList.toggle('active', st.boxes.includes(el.dataset.box));
+    });
+
+    let activePath = null;
+    pathEls.forEach(p => {
+      const on = p.id === st.path;
+      p.classList.toggle('active', on);
+      if (on) activePath = p;
+    });
+    runPulse(activePath);
+  };
+
+  const stopPlay = () => {
+    playing = false;
+    if (playTimer !== null) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    playBtn.textContent = 'play';
+    playBtn.setAttribute('aria-pressed', 'false');
+  };
+
+  const startPlay = () => {
+    if (playing) { stopPlay(); return; }
+    playing = true;
+    playBtn.textContent = 'pause';
+    playBtn.setAttribute('aria-pressed', 'true');
+    playTimer = setInterval(() => {
+      if (document.hidden) return;
+      showStep(cur + 1, true);
+    }, 4600);
+  };
+
+  prevBtn.addEventListener('click', () => { stopPlay(); showStep(cur - 1, true); });
+  nextBtn.addEventListener('click', () => { stopPlay(); showStep(cur + 1, true); });
+  playBtn.addEventListener('click', startPlay);
+
+  hitEls.forEach(el => {
+    const jump = () => {
+      stopPlay();
+      showStep(Number(el.dataset.jump), true);
+    };
+    el.addEventListener('click', jump);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        jump();
+      }
+    });
+  });
+
+  document.getElementById('tour-panel').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { stopPlay(); showStep(cur + 1, true); }
+    if (e.key === 'ArrowLeft') { stopPlay(); showStep(cur - 1, true); }
+  });
+
+  // 3. Expandable ? details + global toggle
+  const allDetails = [...document.querySelectorAll('details.item')];
+  const toggleBtn = document.getElementById('toggle-all');
+
+  const syncAllToggle = () => {
+    let openCount = 0;
+    allDetails.forEach(d => {
+      const open = d.open;
+      if (open) openCount += 1;
+      const mark = d.querySelector('.qmark');
+      if (mark) mark.textContent = open ? '×' : '?';
+    });
+    const allOpen = deepOpen && openCount === allDetails.length;
+    toggleBtn.textContent = allOpen ? 'hide all explanations' : 'show all explanations';
+    toggleBtn.setAttribute('aria-expanded', String(allOpen));
+  };
+
+  allDetails.forEach(d => d.addEventListener('toggle', syncAllToggle));
+  toggleBtn.addEventListener('click', () => {
+    const openAll = !(deepOpen && allDetails.every(d => d.open));
+    deepOpen = openAll;
+    allDetails.forEach(d => { d.open = openAll; });
+    syncTourMore();
+    syncAllToggle();
+  });
+
+  showStep(0, false);
+  syncTourMore();
+  syncAllToggle();
 })();
 </script>
 </html>
