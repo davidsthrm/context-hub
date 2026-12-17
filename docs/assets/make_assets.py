@@ -206,7 +206,7 @@ def flow(t: Theme, inline: bool = False) -> str:
     When inline=True, emits an interactive SVG wired to CSS tokens (--ink, --quiet, --accent)
     for direct embedding in index.html so it works offline and on any preview server.
     """
-    W, H = 1020, 480
+    W, H = 984, 434
     s = Sketch(seed=17)
     ink = "var(--ink)" if inline else t.ink
     quiet = "var(--quiet)" if inline else t.quiet
@@ -242,20 +242,12 @@ def flow(t: Theme, inline: bool = False) -> str:
         else:
             body.extend(parts)
 
-    # 1. I write (left)
-    node("write", 0, 24, 36, 256, 132, "i write", ["Obsidian notes", "Notion tasks", "chats and sessions"])
-
-    # 2. events (top middle)
-    node("events", 1, 346, 36, 328, 102, "events", ["short lines, append-only", "never edited"])
-
-    # 3. sync four times a day (center middle)
-    node("sync", 2, 346, 184, 328, 108, "sync four times a day", ["reads Notion and repos", "model drafts, script merges"])
-
-    # 4. vault (bottom middle, accent fill)
-    node("vault", 5, 346, 338, 328, 108, "vault", ["one private git repo", "plain markdown"], accent_fill=True)
-
-    # 5. agents and chats read it (right)
-    node("agents", 6, 740, 310, 256, 136, "agents and chats", ["Claude, Codex, Gemini", "local model, phone", "all read through MCP"])
+    # Flush margins (x=8..976, y=12..422) so boxes align cleanly with page text
+    node("write", 0, 8, 12, 254, 132, "i write", ["Obsidian notes", "Notion tasks", "chats and sessions"])
+    node("events", 1, 328, 12, 328, 102, "events", ["short lines, append-only", "never edited"])
+    node("sync", 2, 328, 160, 328, 108, "sync four times a day", ["reads Notion and repos", "model drafts, script merges"])
+    node("vault", 5, 328, 314, 328, 108, "vault", ["one private git repo", "plain markdown"], accent_fill=True)
+    node("agents", 6, 722, 286, 254, 136, "agents and chats", ["Claude, Codex, Gemini", "local model, phone", "all read through MCP"])
 
     def add_edge(edge_id, shaft, head, label=None):
         if inline:
@@ -274,30 +266,30 @@ def flow(t: Theme, inline: bool = False) -> str:
                 body.append(label)
 
     # Main flow arrows (strictly right and down)
-    add_edge("edge-write-events", *s.arrow(288, 88, 336, 88, ink, split=True))
-    add_edge("edge-events-sync", *s.arrow(510, 146, 510, 174, ink, split=True))
-    add_edge("edge-sync-vault", *s.arrow(510, 300, 510, 328, ink, split=True))
-    add_edge("edge-vault-agents", *s.arrow(682, 392, 730, 392, ink, split=True))
+    add_edge("edge-write-events", *s.arrow(270, 64, 318, 64, ink, split=True))
+    add_edge("edge-events-sync", *s.arrow(492, 122, 492, 150, ink, split=True))
+    add_edge("edge-sync-vault", *s.arrow(492, 276, 492, 304, ink, split=True))
+    add_edge("edge-vault-agents", *s.arrow(664, 368, 712, 368, ink, split=True))
 
     # Quiet dashed branch: Notion and inbox enter at sync
     EXCALI.fits("Notion and inbox", 17.5, 220)
     add_edge(
         "edge-write-sync",
-        *s.curved_arrow(152, 176, 152, 238, 336, 238, quiet, width=1.9, dash="8 8", split=True),
-        label=EXCALI.text("Notion and inbox", 162, 266, 17.5, quiet, "middle"),
+        *s.curved_arrow(135, 152, 135, 214, 318, 214, quiet, width=1.9, dash="8 8", split=True),
+        label=EXCALI.text("Notion and inbox", 145, 242, 17.5, quiet, "middle"),
     )
 
     # Return loop: chats and coding sessions write new events back
     EXCALI.fits("chats also log events", 17.5, 220)
     add_edge(
         "edge-agents-events",
-        *s.curved_arrow(868, 300, 868, 88, 684, 88, quiet, width=1.9, dash="8 8", split=True),
-        label=EXCALI.text("chats also log events", 826, 68, 17.5, quiet, "middle"),
+        *s.curved_arrow(849, 276, 849, 64, 666, 64, quiet, width=1.9, dash="8 8", split=True),
+        label=EXCALI.text("chats also log events", 808, 44, 17.5, quiet, "middle"),
     )
 
     # Subtle note: private files stay out
     EXCALI.fits("private files stay out", 17.5, 240)
-    body.append(EXCALI.text("private files stay out", 152, 412, 17.5, quiet, "middle"))
+    body.append(EXCALI.text("private files stay out", 135, 388, 17.5, quiet, "middle"))
 
     if inline:
         return (
@@ -380,86 +372,94 @@ def hero(t: Theme) -> str:
 
 
 # ---------------------------------------------------------------- 3. Inline supporting sketches for index.html
-def daily_sketch() -> str:
-    """Two hand-drawn daily snapshots side by side: ntfy lock-screen action and seamless model switching."""
-    W, H = 1020, 224
+def ntfy_sketch() -> str:
+    """Grid-aligned left sketch under 'in daily life': morning ntfy push -> signed tap -> Notion."""
+    W, H = 560, 196
     s = Sketch(seed=41)
     ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
-    body: list[str] = []
+    body: list[str] = [EXCALI.text("morning push via ntfy", 6, 22, 18.5, quiet)]
 
-    # Left panel: morning ntfy push -> long-press action -> Notion updated
-    body.append(EXCALI.text("morning push via ntfy", 24, 28, 19, quiet))
-    # Phone push box
-    px, py, pw, ph = 24, 46, 236, 152
+    # Phone notification box (flush left x=6)
+    px, py, pw, ph = 6, 38, 286, 150
     body.append(f'<rect x="{px + 2}" y="{py + 2}" width="{pw - 4}" height="{ph - 4}" rx="8" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
     body.append(s.box(px, py, pw, ph, ink))
     EXCALI.fits("due today", 22, pw - 24)
-    body.append(EXCALI.text("due today", px + 18, py + 38, 22, ink))
-    EXCALI.fits("tasks needing attention", 16.5, pw - 24)
-    body.append(EXCALI.text("tasks needing attention", px + 18, py + 68, 16.5, ink, opacity=0.76))
+    body.append(EXCALI.text("due today", px + 20, py + 38, 22, ink))
+    EXCALI.fits("tasks needing attention", 17, pw - 24)
+    body.append(EXCALI.text("tasks needing attention", px + 20, py + 68, 17, ink, opacity=0.76))
     # Two action chips inside the notification
-    body.append(s.box(px + 16, py + 94, 84, 36, ink, width=1.8))
-    body.append(EXCALI.text("done", px + 58, py + 118, 17, ink, "middle"))
-    body.append(s.box(px + 114, py + 94, 106, 36, ink, width=1.8))
-    body.append(EXCALI.text("+1 week", px + 167, py + 118, 17, ink, "middle"))
+    body.append(s.box(px + 20, py + 94, 100, 36, ink, width=1.8))
+    body.append(EXCALI.text("done", px + 70, py + 118, 17, ink, "middle"))
+    body.append(s.box(px + 136, py + 94, 128, 36, ink, width=1.8))
+    body.append(EXCALI.text("+1 week", px + 200, py + 118, 17, ink, "middle"))
 
-    # Arrow -> Notion
-    body.append(s.arrow(270, 122, 354, 122, ink))
-    EXCALI.fits("signed tap", 15, 78)
-    body.append(EXCALI.text("signed tap", 312, 106, 15, quiet, "middle"))
-    body.append(s.box(362, 74, 128, 96, ink))
-    body.append(EXCALI.text("Notion", 426, 116, 22, ink, "middle"))
-    body.append(EXCALI.text("updated", 426, 144, 17, quiet, "middle"))
-
-    # Subtle vertical hand-drawn separator
-    body.append(s.line(516, 36, 516, 196, quiet, width=1.4, dash="6 8"))
-
-    # Right panel: switch models without losing context or skills
-    body.append(EXCALI.text("switch models, keep context", 548, 28, 19, quiet))
-    # Top row: Claude -> Gemini / Codex
-    body.append(s.box(548, 48, 166, 56, ink, width=2.0))
-    body.append(EXCALI.text("Claude", 631, 82, 21, ink, "middle"))
-    body.append(s.arrow(722, 76, 804, 76, quiet, width=1.9, dash="7 7"))
-    body.append(EXCALI.text("limit hit", 763, 62, 15.5, quiet, "middle"))
-    body.append(s.box(812, 48, 184, 56, ink, width=2.0))
-    body.append(EXCALI.text("Gemini / Codex", 904, 82, 20, ink, "middle"))
-
-    # Shared foundation below: same vault, rules, skills
-    fx, fy, fw, fh = 548, 136, 448, 62
-    body.append(f'<rect x="{fx + 2}" y="{fy + 2}" width="{fw - 4}" height="{fh - 4}" rx="6" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
-    body.append(s.box(fx, fy, fw, fh, ink))
-    EXCALI.fits("same vault, rules and skills", 21, fw - 24)
-    body.append(EXCALI.text("same vault, rules and skills", fx + fw / 2, fy + 38, 21, ink, "middle"))
-
-    # Two arrows up from shared foundation into both models
-    body.append(s.arrow(631, 132, 631, 110, ink, width=1.9))
-    body.append(s.arrow(904, 132, 904, 110, ink, width=1.9))
+    # Arrow -> Notion (flush right x=554)
+    body.append(s.arrow(302, 113, 404, 113, ink))
+    EXCALI.fits("signed tap", 15.5, 92)
+    body.append(EXCALI.text("signed tap", 353, 97, 15.5, quiet, "middle"))
+    body.append(s.box(412, 65, 142, 96, ink))
+    body.append(EXCALI.text("Notion", 483, 108, 22, ink, "middle"))
+    body.append(EXCALI.text("updated", 483, 136, 17, quiet, "middle"))
 
     return (
         f'<svg class="support-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="Hand-drawn summary of daily use: a morning ntfy push updates Notion on a long press, and switching from Claude to Gemini or Codex keeps the same vault, rules and skills.">'
+        f'role="img" aria-label="Hand-drawn sketch: a morning ntfy notification offers done and plus one week actions that update Notion via a signed tap.">'
+        f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
+        f"{''.join(body)}</svg>"
+    )
+
+
+def models_sketch() -> str:
+    """Grid-aligned right sketch under 'in daily life': switch models while keeping vault, rules and skills."""
+    W, H = 560, 196
+    s = Sketch(seed=47)
+    ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
+    body: list[str] = [EXCALI.text("switch models, keep context", 6, 22, 18.5, quiet)]
+
+    # Top row: Claude -> Gemini / Codex (flush x=6..554)
+    body.append(s.box(6, 38, 214, 58, ink, width=2.0))
+    body.append(EXCALI.text("Claude", 113, 74, 21, ink, "middle"))
+    body.append(s.arrow(228, 67, 322, 67, quiet, width=1.9, dash="7 7"))
+    body.append(EXCALI.text("limit hit", 275, 53, 15.5, quiet, "middle"))
+    body.append(s.box(330, 38, 224, 58, ink, width=2.0))
+    body.append(EXCALI.text("Gemini / Codex", 442, 74, 20.5, ink, "middle"))
+
+    # Shared foundation below (flush x=6..554)
+    fx, fy, fw, fh = 6, 126, 548, 62
+    body.append(f'<rect x="{fx + 2}" y="{fy + 2}" width="{fw - 4}" height="{fh - 4}" rx="6" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+    body.append(s.box(fx, fy, fw, fh, ink))
+    EXCALI.fits("same vault, rules and skills", 21.5, fw - 24)
+    body.append(EXCALI.text("same vault, rules and skills", fx + fw / 2, fy + 38, 21.5, ink, "middle"))
+
+    # Two arrows up from shared foundation into both models
+    body.append(s.arrow(113, 122, 113, 102, ink, width=1.9))
+    body.append(s.arrow(442, 122, 442, 102, ink, width=1.9))
+
+    return (
+        f'<svg class="support-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="Hand-drawn sketch: when Claude hits a limit, Gemini or Codex continues on the same vault, rules and skills.">'
         f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
         f"{''.join(body)}</svg>"
     )
 
 
 def gate_sketch() -> str:
-    """Hand-drawn landing gate: model drafts on a branch -> deterministic script gate -> squash or hold."""
-    W, H = 1020, 214
+    """Full-width grid-aligned landing gate sketch under 'rules it runs on'."""
+    W, H = 1160, 178
     s = Sketch(seed=53)
     ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
     body: list[str] = []
 
-    # 1. Model drafts on branch
-    body.append(s.box(24, 54, 240, 106, ink))
-    EXCALI.fits("model drafts", 23, 216)
-    body.append(EXCALI.text("model drafts", 144, 98, 23, ink, "middle"))
-    body.append(EXCALI.text("separate branch", 144, 128, 17.5, quiet, "middle"))
+    # 1. Model drafts on branch (flush left x=6)
+    body.append(s.box(6, 36, 268, 106, ink))
+    EXCALI.fits("model drafts", 23, 240)
+    body.append(EXCALI.text("model drafts", 140, 80, 23, ink, "middle"))
+    body.append(EXCALI.text("separate branch", 140, 110, 17.5, quiet, "middle"))
 
-    body.append(s.arrow(272, 107, 336, 107, ink))
+    body.append(s.arrow(284, 89, 366, 89, ink))
 
-    # 2. Deterministic script gate (accent fill)
-    gx, gy, gw, gh = 344, 34, 320, 146
+    # 2. Deterministic script gate (centered, accent fill)
+    gx, gy, gw, gh = 376, 16, 408, 146
     body.append(f'<rect x="{gx + 2}" y="{gy + 2}" width="{gw - 4}" height="{gh - 4}" rx="6" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
     body.append(s.box(gx, gy, gw, gh, ink))
     EXCALI.fits("script gate decides", 24, gw - 24)
@@ -468,21 +468,21 @@ def gate_sketch() -> str:
     body.append(EXCALI.text("numbers match sources", gx + gw / 2, gy + 100, 17.5, ink, "middle", opacity=0.76))
     body.append(EXCALI.text("links and protected notes", gx + gw / 2, gy + 126, 17.5, ink, "middle", opacity=0.76))
 
-    # 3a. Pass -> squash to main
-    body.append(s.arrow(672, 74, 756, 56, ink))
-    body.append(EXCALI.text("pass", 712, 52, 16, quiet, "middle"))
-    body.append(s.box(764, 22, 232, 70, ink))
-    body.append(EXCALI.text("squash onto main", 880, 64, 20, ink, "middle"))
+    # 3a. Pass -> squash to main (flush right x=1154)
+    body.append(s.arrow(794, 56, 892, 42, ink))
+    body.append(EXCALI.text("pass", 842, 34, 16, quiet, "middle"))
+    body.append(s.box(902, 8, 252, 66, ink))
+    body.append(EXCALI.text("squash onto main", 1028, 48, 20.5, ink, "middle"))
 
-    # 3b. Fail -> revert and hold
-    body.append(s.arrow(672, 140, 756, 158, quiet, width=1.9, dash="7 7"))
-    body.append(EXCALI.text("fail", 712, 174, 16, quiet, "middle"))
-    body.append(s.box(764, 122, 232, 70, quiet, width=1.9, dash="7 7"))
-    body.append(EXCALI.text("revert and hold", 880, 164, 20, quiet, "middle"))
+    # 3b. Fail -> revert and hold (flush right x=1154)
+    body.append(s.arrow(794, 122, 892, 136, quiet, width=1.9, dash="7 7"))
+    body.append(EXCALI.text("fail", 842, 156, 16, quiet, "middle"))
+    body.append(s.box(902, 104, 252, 66, quiet, width=1.9, dash="7 7"))
+    body.append(EXCALI.text("revert and hold", 1028, 144, 20.5, quiet, "middle"))
 
     return (
         f'<svg class="support-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="Hand-drawn gate flow: a language model drafts on a separate branch, then a deterministic script checks secrets, privacy, source numbers, links and protected notes before either squashing onto main or reverting and holding for review.">'
+        f'role="img" aria-label="Hand-drawn gate flow: a language model drafts on a separate branch, then a script checks secrets, privacy, source numbers, links and protected notes before squashing onto main or reverting and holding.">'
         f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
         f"{''.join(body)}</svg>"
     )
@@ -495,7 +495,8 @@ def inject_inline_svgs() -> None:
     html = index_path.read_text(encoding="utf-8")
     replacements = [
         ("flow-svg", flow(THEMES[0], inline=True)),
-        ("daily-svg", daily_sketch()),
+        ("ntfy-svg", ntfy_sketch()),
+        ("models-svg", models_sketch()),
         ("gate-svg", gate_sketch()),
     ]
     for name, content in replacements:
