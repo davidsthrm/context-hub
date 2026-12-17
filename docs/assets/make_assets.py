@@ -373,7 +373,7 @@ def hero(t: Theme) -> str:
 
 # ---------------------------------------------------------------- 3. Inline supporting sketches for index.html
 def ntfy_sketch() -> str:
-    """Grid-aligned left sketch under 'in daily life': morning ntfy push -> signed tap -> Notion."""
+    """Interactive left sketch under 'in daily life': click 'done' or '+1 week' to see Notion update."""
     W, H = 560, 196
     s = Sketch(seed=41)
     ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
@@ -387,42 +387,74 @@ def ntfy_sketch() -> str:
     body.append(EXCALI.text("due today", px + 20, py + 38, 22, ink))
     EXCALI.fits("tasks needing attention", 17, pw - 24)
     body.append(EXCALI.text("tasks needing attention", px + 20, py + 68, 17, ink, opacity=0.76))
-    # Two action chips inside the notification
-    body.append(s.box(px + 20, py + 94, 100, 36, ink, width=1.8))
-    body.append(EXCALI.text("done", px + 70, py + 118, 17, ink, "middle"))
-    body.append(s.box(px + 136, py + 94, 128, 36, ink, width=1.8))
-    body.append(EXCALI.text("+1 week", px + 200, py + 118, 17, ink, "middle"))
 
-    # Arrow -> Notion (flush right x=554)
-    body.append(s.arrow(302, 113, 404, 113, ink))
+    # Interactive action chips inside the notification
+    body.append(
+        f'<g class="sketch-btn active" data-ntfy="done" tabindex="0" role="button" aria-pressed="true" aria-label="Try done action">'
+        f'<rect class="chip-bg" x="{px + 20}" y="{py + 94}" width="100" height="36" rx="6"/>'
+        f'<g class="chip-frame">{s.box(px + 20, py + 94, 100, 36, ink, width=1.8)}</g>'
+        f'{EXCALI.text("done", px + 70, py + 118, 17, ink, "middle")}</g>'
+    )
+    body.append(
+        f'<g class="sketch-btn" data-ntfy="defer" tabindex="0" role="button" aria-pressed="false" aria-label="Try plus one week action">'
+        f'<rect class="chip-bg" x="{px + 136}" y="{py + 94}" width="128" height="36" rx="6"/>'
+        f'<g class="chip-frame">{s.box(px + 136, py + 94, 128, 36, ink, width=1.8)}</g>'
+        f'{EXCALI.text("+1 week", px + 200, py + 118, 17, ink, "middle")}</g>'
+    )
+
+    # Interactive arrow -> Notion (flush right x=554)
+    shaft, head = s.arrow(302, 113, 404, 113, ink, split=True)
     EXCALI.fits("signed tap", 15.5, 92)
-    body.append(EXCALI.text("signed tap", 353, 97, 15.5, quiet, "middle"))
-    body.append(s.box(412, 65, 142, 96, ink))
-    body.append(EXCALI.text("Notion", 483, 108, 22, ink, "middle"))
-    body.append(EXCALI.text("updated", 483, 136, 17, quiet, "middle"))
+    body.append(
+        f'<g class="flow-edge active" id="ntfy-edge">'
+        f'<g class="edge-base">{shaft}{head}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{shaft}</g><g class="edge-head">{head}</g></g>'
+        f'<g class="edge-label">{EXCALI.text("signed tap", 353, 97, 15.5, quiet, "middle")}</g></g>'
+    )
+    body.append(
+        f'<g class="ntfy-target">'
+        f'<g class="node-frame">{s.box(412, 65, 142, 96, ink)}</g>'
+        f'{EXCALI.text("Notion", 483, 106, 22, ink, "middle")}'
+        f'<g class="ntfy-state" data-state="done">{EXCALI.text("marked done", 483, 136, 16.5, accent, "middle")}</g>'
+        f'<g class="ntfy-state" data-state="defer" style="opacity:0">{EXCALI.text("moved +1 wk", 483, 136, 16.5, accent, "middle")}</g>'
+        f"</g>"
+    )
 
     return (
-        f'<svg class="support-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="Hand-drawn sketch: a morning ntfy notification offers done and plus one week actions that update Notion via a signed tap.">'
+        f'<svg class="support-svg" id="ntfy-sketch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="Interactive hand-drawn sketch: tap done or plus one week on a morning ntfy notification to update Notion via a signed tap.">'
         f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
         f"{''.join(body)}</svg>"
     )
 
 
 def models_sketch() -> str:
-    """Grid-aligned right sketch under 'in daily life': switch models while keeping vault, rules and skills."""
+    """Interactive right sketch under 'in daily life': click either model to switch while the vault stays solid."""
     W, H = 560, 196
     s = Sketch(seed=47)
     ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
     body: list[str] = [EXCALI.text("switch models, keep context", 6, 22, 18.5, quiet)]
 
-    # Top row: Claude -> Gemini / Codex (flush x=6..554)
-    body.append(s.box(6, 38, 214, 58, ink, width=2.0))
-    body.append(EXCALI.text("Claude", 113, 74, 21, ink, "middle"))
-    body.append(s.arrow(228, 67, 322, 67, quiet, width=1.9, dash="7 7"))
-    body.append(EXCALI.text("limit hit", 275, 53, 15.5, quiet, "middle"))
-    body.append(s.box(330, 38, 224, 58, ink, width=2.0))
-    body.append(EXCALI.text("Gemini / Codex", 442, 74, 20.5, ink, "middle"))
+    # Top row: Claude <-> Gemini / Codex (flush x=6..554)
+    body.append(
+        f'<g class="model-node active" data-model="claude" tabindex="0" role="button" aria-pressed="true" aria-label="Switch to Claude">'
+        f'<rect class="node-bg" x="6" y="38" width="214" height="58" rx="6"/>'
+        f'<g class="node-frame">{s.box(6, 38, 214, 58, ink, width=2.0)}</g>'
+        f'{EXCALI.text("Claude", 113, 74, 21, ink, "middle")}</g>'
+    )
+    shaft_h, head_h = s.arrow(228, 67, 322, 67, quiet, width=1.9, dash="7 7", split=True)
+    body.append(
+        f'<g class="flow-edge" id="model-hop">'
+        f'<g class="edge-base">{shaft_h}{head_h}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{shaft_h}</g><g class="edge-head">{head_h}</g></g>'
+        f'<g class="edge-label">{EXCALI.text("limit hit", 275, 53, 15.5, quiet, "middle")}</g></g>'
+    )
+    body.append(
+        f'<g class="model-node" data-model="next" tabindex="0" role="button" aria-pressed="false" aria-label="Switch to Gemini or Codex">'
+        f'<rect class="node-bg" x="330" y="38" width="224" height="58" rx="6"/>'
+        f'<g class="node-frame">{s.box(330, 38, 224, 58, ink, width=2.0)}</g>'
+        f'{EXCALI.text("Gemini / Codex", 442, 74, 20.5, ink, "middle")}</g>'
+    )
 
     # Shared foundation below (flush x=6..554)
     fx, fy, fw, fh = 6, 126, 548, 62
@@ -432,19 +464,29 @@ def models_sketch() -> str:
     body.append(EXCALI.text("same vault, rules and skills", fx + fw / 2, fy + 38, 21.5, ink, "middle"))
 
     # Two arrows up from shared foundation into both models
-    body.append(s.arrow(113, 122, 113, 102, ink, width=1.9))
-    body.append(s.arrow(442, 122, 442, 102, ink, width=1.9))
+    s1, h1 = s.arrow(113, 122, 113, 102, ink, width=1.9, split=True)
+    s2, h2 = s.arrow(442, 122, 442, 102, ink, width=1.9, split=True)
+    body.append(
+        f'<g class="flow-edge active" id="model-edge-claude">'
+        f'<g class="edge-base">{s1}{h1}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{s1}</g><g class="edge-head">{h1}</g></g></g>'
+    )
+    body.append(
+        f'<g class="flow-edge" id="model-edge-next">'
+        f'<g class="edge-base">{s2}{h2}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{s2}</g><g class="edge-head">{h2}</g></g></g>'
+    )
 
     return (
-        f'<svg class="support-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="Hand-drawn sketch: when Claude hits a limit, Gemini or Codex continues on the same vault, rules and skills.">'
+        f'<svg class="support-svg" id="models-sketch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="Interactive hand-drawn sketch: switch between Claude and Gemini or Codex while keeping the same vault, rules and skills.">'
         f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
         f"{''.join(body)}</svg>"
     )
 
 
 def gate_sketch() -> str:
-    """Full-width grid-aligned landing gate sketch under 'rules it runs on'."""
+    """Interactive full-width landing gate sketch under 'rules it runs on': click pass or fail outcome."""
     W, H = 1160, 178
     s = Sketch(seed=53)
     ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
@@ -455,7 +497,6 @@ def gate_sketch() -> str:
     EXCALI.fits("model drafts", 23, 240)
     body.append(EXCALI.text("model drafts", 140, 80, 23, ink, "middle"))
     body.append(EXCALI.text("separate branch", 140, 110, 17.5, quiet, "middle"))
-
     body.append(s.arrow(284, 89, 366, 89, ink))
 
     # 2. Deterministic script gate (centered, accent fill)
@@ -469,20 +510,99 @@ def gate_sketch() -> str:
     body.append(EXCALI.text("links and protected notes", gx + gw / 2, gy + 126, 17.5, ink, "middle", opacity=0.76))
 
     # 3a. Pass -> squash to main (flush right x=1154)
-    body.append(s.arrow(794, 56, 892, 42, ink))
-    body.append(EXCALI.text("pass", 842, 34, 16, quiet, "middle"))
-    body.append(s.box(902, 8, 252, 66, ink))
-    body.append(EXCALI.text("squash onto main", 1028, 48, 20.5, ink, "middle"))
+    sp, hp = s.arrow(794, 56, 892, 42, ink, split=True)
+    body.append(
+        f'<g class="flow-edge active" data-gate-edge="pass">'
+        f'<g class="edge-base">{sp}{hp}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{sp}</g><g class="edge-head">{hp}</g></g>'
+        f'<g class="edge-label">{EXCALI.text("pass", 842, 34, 16, quiet, "middle")}</g></g>'
+    )
+    body.append(
+        f'<g class="gate-out active" data-gate="pass" tabindex="0" role="button" aria-pressed="true" aria-label="Show pass path: squash onto main">'
+        f'<rect class="node-bg" x="902" y="8" width="252" height="66" rx="6"/>'
+        f'<g class="node-frame">{s.box(902, 8, 252, 66, ink)}</g>'
+        f'{EXCALI.text("squash onto main", 1028, 48, 20.5, ink, "middle")}</g>'
+    )
 
     # 3b. Fail -> revert and hold (flush right x=1154)
-    body.append(s.arrow(794, 122, 892, 136, quiet, width=1.9, dash="7 7"))
-    body.append(EXCALI.text("fail", 842, 156, 16, quiet, "middle"))
-    body.append(s.box(902, 104, 252, 66, quiet, width=1.9, dash="7 7"))
-    body.append(EXCALI.text("revert and hold", 1028, 144, 20.5, quiet, "middle"))
+    sf, hf = s.arrow(794, 122, 892, 136, quiet, width=1.9, dash="7 7", split=True)
+    body.append(
+        f'<g class="flow-edge" data-gate-edge="fail">'
+        f'<g class="edge-base">{sf}{hf}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{sf}</g><g class="edge-head">{hf}</g></g>'
+        f'<g class="edge-label">{EXCALI.text("fail", 842, 156, 16, quiet, "middle")}</g></g>'
+    )
+    body.append(
+        f'<g class="gate-out" data-gate="fail" tabindex="0" role="button" aria-pressed="false" aria-label="Show fail path: revert and hold">'
+        f'<rect class="node-bg" x="902" y="104" width="252" height="66" rx="6"/>'
+        f'<g class="node-frame">{s.box(902, 104, 252, 66, quiet, width=1.9, dash="7 7")}</g>'
+        f'{EXCALI.text("revert and hold", 1028, 144, 20.5, quiet, "middle")}</g>'
+    )
 
     return (
-        f'<svg class="support-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="Hand-drawn gate flow: a language model drafts on a separate branch, then a script checks secrets, privacy, source numbers, links and protected notes before squashing onto main or reverting and holding.">'
+        f'<svg class="support-svg gate-desktop" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="Interactive hand-drawn gate flow: click squash onto main or revert and hold to see both outcomes of the script gate.">'
+        f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
+        f"{''.join(body)}</svg>"
+    )
+
+
+def gate_mobile_sketch() -> str:
+    """Compact vertical hand-drawn landing gate for phones (<= 640 px), fully legible at 390 px."""
+    W, H = 380, 412
+    s = Sketch(seed=59)
+    ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
+    body: list[str] = []
+
+    # 1. Model drafts
+    body.append(s.box(24, 10, 332, 74, ink))
+    body.append(EXCALI.text("model drafts", 190, 44, 22, ink, "middle"))
+    body.append(EXCALI.text("separate branch", 190, 70, 16.5, quiet, "middle"))
+    body.append(s.arrow(190, 90, 190, 118, ink))
+
+    # 2. Script gate decides (accent fill)
+    gx, gy, gw, gh = 10, 126, 360, 142
+    body.append(f'<rect x="{gx + 2}" y="{gy + 2}" width="{gw - 4}" height="{gh - 4}" rx="6" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+    body.append(s.box(gx, gy, gw, gh, ink))
+    body.append(EXCALI.text("script gate decides", 190, gy + 38, 22.5, ink, "middle"))
+    body.append(EXCALI.text("secrets and privacy filters", 190, gy + 70, 17, ink, "middle", opacity=0.78))
+    body.append(EXCALI.text("numbers match sources", 190, gy + 96, 17, ink, "middle", opacity=0.78))
+    body.append(EXCALI.text("links and protected notes", 190, gy + 122, 17, ink, "middle", opacity=0.78))
+
+    # 3. Pass / Fail side by side at bottom
+    sp, hp = s.arrow(102, 274, 102, 322, ink, split=True)
+    body.append(
+        f'<g class="flow-edge active" data-gate-edge="pass">'
+        f'<g class="edge-base">{sp}{hp}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{sp}</g><g class="edge-head">{hp}</g></g>'
+        f'<g class="edge-label">{EXCALI.text("pass", 74, 304, 15.5, quiet, "end")}</g></g>'
+    )
+    sf, hf = s.arrow(278, 274, 278, 322, quiet, width=1.9, dash="7 7", split=True)
+    body.append(
+        f'<g class="flow-edge" data-gate-edge="fail">'
+        f'<g class="edge-base">{sf}{hf}</g>'
+        f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{sf}</g><g class="edge-head">{hf}</g></g>'
+        f'<g class="edge-label">{EXCALI.text("fail", 306, 304, 15.5, quiet, "start")}</g></g>'
+    )
+
+    body.append(
+        f'<g class="gate-out active" data-gate="pass" tabindex="0" role="button" aria-pressed="true" aria-label="Show pass path">'
+        f'<rect class="node-bg" x="10" y="330" width="172" height="72" rx="6"/>'
+        f'<g class="node-frame">{s.box(10, 330, 172, 72, ink)}</g>'
+        f'{EXCALI.text("squash", 96, 362, 18.5, ink, "middle")}'
+        f'{EXCALI.text("onto main", 96, 386, 17, quiet, "middle")}</g>'
+    )
+    body.append(
+        f'<g class="gate-out" data-gate="fail" tabindex="0" role="button" aria-pressed="false" aria-label="Show fail path">'
+        f'<rect class="node-bg" x="198" y="330" width="172" height="72" rx="6"/>'
+        f'<g class="node-frame">{s.box(198, 330, 172, 72, quiet, width=1.9, dash="7 7")}</g>'
+        f'{EXCALI.text("revert", 284, 362, 18.5, quiet, "middle")}'
+        f'{EXCALI.text("and hold", 284, 386, 17, quiet, "middle")}</g>'
+    )
+
+    return (
+        f'<svg class="support-svg gate-mobile" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="img" aria-label="Mobile hand-drawn gate flow: model drafts on a branch, script gate checks it, then either squashes onto main or reverts and holds.">'
         f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
         f"{''.join(body)}</svg>"
     )
@@ -498,6 +618,7 @@ def inject_inline_svgs() -> None:
         ("ntfy-svg", ntfy_sketch()),
         ("models-svg", models_sketch()),
         ("gate-svg", gate_sketch()),
+        ("gate-mobile-svg", gate_mobile_sketch()),
     ]
     for name, content in replacements:
         start_marker = f"<!-- {name}:start -->"
