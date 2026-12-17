@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>context hub</title>
+<meta name="description" content="One private vault that every AI chat and coding agent reads, and that learns from what they write back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Tokens from the portfolio style guide: paper, ink, quiet, one accent (blue, free among the project accents). */
+:root {
+  color-scheme: light dark;
+  --paper: #FAFAF7; --ink: #1A1A1A; --quiet: #8A8A85; --line: #E4E4DF; --accent: #2F6FDB;
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --sans: "Geist", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --h1: clamp(2.1rem, 5vw, 3.25rem); --h2: 1.375rem;
+  --gap: clamp(3.5rem, 8vw, 6rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0D1117; --ink: #E6EDF3; --quiet: #8B949E; --line: #21262D; --accent: #6EA8FE; }
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 62rem; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 760px) { .wrap { padding-inline: 48px; } }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: var(--h1); font-weight: 400; line-height: 1.12; letter-spacing: -0.02em; max-width: 16ch; text-wrap: balance; }
+h2 { font-size: var(--h2); font-weight: 600; line-height: 1.25; }
+h3 { font-size: 1rem; font-weight: 600; line-height: 1.35; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.quiet { color: var(--quiet); }
+
+header { padding-block: clamp(2rem, 6vw, 3.5rem) 0; }
+header .name { font-size: 0.9375rem; color: var(--quiet); }
+header h1 { margin-top: clamp(2.5rem, 8vw, 5rem); }
+header .tagline { margin-top: 0.9rem; color: var(--quiet); }
+header .lede { margin-top: 1.75rem; max-width: 58ch; }
+
+/* Signature: one sentence travelling through the system, step by step. */
+.trace { list-style: none; margin: clamp(2.5rem, 6vw, 3.5rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+.trace li { border-top: 2px solid var(--line); padding-top: 0.9rem; color: var(--quiet); transition: border-color 300ms ease-out, color 300ms ease-out; }
+.trace li.on { border-top-color: var(--accent); color: var(--ink); }
+.trace .where { display: block; font-family: var(--mono); font-size: 0.8125rem; color: var(--quiet); margin-bottom: 0.35rem; }
+.trace li.on .where { color: var(--accent); }
+.trace p { font-size: 0.9375rem; line-height: 1.45; }
+@media (max-width: 720px) { .trace { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; } }
+@media (prefers-reduced-motion: reduce) { .trace li { transition: none; color: var(--ink); } }
+
+section { padding-top: var(--gap); }
+section > .wrap > h2 { margin-bottom: 1.5rem; }
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 3rem; }
+.cases p { margin-top: 0.3rem; color: var(--quiet); font-size: 0.9875rem; line-height: 1.5; }
+@media (max-width: 720px) { .cases { grid-template-columns: minmax(0, 1fr); } }
+
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: start; }
+.flow .col h3 { font-weight: 400; color: var(--quiet); font-size: 0.9375rem; margin-bottom: 0.6rem; }
+.flow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; font-size: 0.9875rem; line-height: 1.45; }
+.flow .mid { background: var(--accent-soft); border-radius: 10px; padding: 1rem 1.1rem; }
+.flow .arrow { color: var(--quiet); padding-top: 2.2rem; }
+@media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } .flow .arrow { padding: 0; justify-self: center; transform: rotate(90deg); } }
+.prose { margin-top: 2rem; max-width: 60ch; }
+.prose + .prose { margin-top: 1rem; }
+
+.rules { list-style: none; margin: 0; padding: 0; max-width: 60ch; }
+.rules li { padding-block: 0.85rem; border-bottom: 1px solid var(--line); }
+.rules li:last-child { border-bottom: 0; }
+.rules p { color: var(--quiet); font-size: 0.9875rem; margin-top: 0.15rem; }
+
+.answer { padding-top: var(--gap); }
+.answer p { max-width: 60ch; font-size: 1.125rem; }
+footer { padding-block: var(--gap) 3rem; font-size: 0.875rem; color: var(--quiet); }
+footer p + p { margin-top: 0.2rem; }
+</style>
+
+<header>
+  <div class="wrap">
+    <span class="name">context hub</span>
+    <h1>can every ai chat know what i know?</h1>
+    <p class="tagline">all about notes, agents and memory.</p>
+    <p class="lede">One private vault sits in the middle. Every chat and coding agent I use reads it, and whatever is worth keeping flows back in, four times a day.</p>
+    <ol class="trace" aria-label="One sentence, from a chat to every agent">
+      <li class="on"><span class="where">a chat on my phone</span><p>“remember that the exam moved to friday”</p></li>
+      <li><span class="where">event</span><p>one line in a log that is never edited</p></li>
+      <li><span class="where">next sync</span><p>a model files it into the course note, a script checks and merges</p></li>
+      <li><span class="where">any agent, any device</span><p>knows the new date in its next session</p></li>
+    </ol>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="does">
+    <div class="wrap">
+      <h2 id="does">what it does</h2>
+      <div class="cases">
+        <div><h3>my notes in every chat</h3><p>Claude on the phone, Codex and Gemini on the Mac, a local model that never leaves it: all search the same vault through one MCP server.</p></div>
+        <div><h3>switch models, keep the context</h3><p>When one model hits its limit, the next picks up with the same rules, notes and project status.</p></div>
+        <div><h3>“remember this” from anywhere</h3><p>One sentence in any chat becomes an event. After the next sync it sits in the right note.</p></div>
+        <div><h3>sessions start where the last one stopped</h3><p>A Claude Code session opens with the project’s status, recent decisions and open tasks.</p></div>
+        <div><h3>follow-ups become tasks</h3><p>When work leaves something for me, the agent offers a task and creates it in Notion after my yes.</p></div>
+        <div><h3>a morning push with no model in it</h3><p>A plain script lists what is due. A long press marks a task done or moves it a week.</p></div>
+        <div><h3>it learns from corrections</h3><p>When I correct an agent, the correction becomes a one-sentence rule that every agent reads before it starts.</p></div>
+        <div><h3>private stays private</h3><p>Only a local model reads my personal notes. Sensitive files never enter the repo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how">
+    <div class="wrap">
+      <h2 id="how">how it works</h2>
+      <div class="flow">
+        <div class="col"><h3>i write</h3><ul><li>notes in Obsidian</li><li>tasks in Notion</li><li>chats and coding sessions</li></ul></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="col mid"><h3>the system collects</h3><ul><li>events, append-only</li><li>a sync four times a day</li><li>the vault, a private git repo</li></ul></div>
+        <span class="arrow" aria-hidden="true">→</span>
+        <div class="col"><h3>it comes back</h3><ul><li>agents on the Mac</li><li>chats on phone and tablet</li><li>a push with what is due</li></ul></div>
+      </div>
+      <p class="prose">Nothing writes notes directly. Hooks and chats leave short events. Four times a day a GitHub Action syncs Notion and reads my repos; when events are waiting, a language model drafts the changes on a branch, and a script checks them before they reach the vault.</p>
+      <p class="prose">Agents read through an MCP server, on the Mac or through a small Cloudflare Worker that only I can sign in to.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="rules">
+    <div class="wrap">
+      <h2 id="rules">rules it runs on</h2>
+      <ul class="rules">
+        <li><h3>the model proposes, a script decides</h3><p>Language models only draft. Merging, syncing and reminders are plain code.</p></li>
+        <li><h3>every field has one owner</h3><p>Notion owns tasks, the vault owns knowledge. Neither overwrites the other.</p></li>
+        <li><h3>a mistake costs one run, never data</h3><p>Events are never edited and git keeps every version, so a bad run is rolled back.</p></li>
+        <li><h3>one rules file for every agent</h3><p>Claude, Codex and Gemini each get their instructions generated from the same source.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="answer">
+    <div class="wrap">
+      <p><strong>so far:</strong> one vault, read by Claude, Codex, Gemini and a local model on my Mac, iPhone and iPad, and kept up to date four times a day.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>personal setup, built since november 2026. the vault itself stays private.</p>
+    <p>obsidian, notion api, github actions, cloudflare workers, mcp, ollama, python</p>
+  </div>
+</footer>
+
+<script>
+// Walk the trace one step at a time; stops for reduced motion and while hovered.
+(() => {
+  const steps = [...document.querySelectorAll('.trace li')];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { steps.forEach(s => s.classList.add('on')); return; }
+  let i = 0, paused = false;
+  const list = document.querySelector('.trace');
+  list.addEventListener('mouseenter', () => paused = true);
+  list.addEventListener('mouseleave', () => paused = false);
+  setInterval(() => {
+    if (paused || document.hidden) return;
+    steps[i].classList.remove('on');
+    i = (i + 1) % steps.length;
+    steps[i].classList.add('on');
+  }, 2400);
+})();
+</script>
+</html>
