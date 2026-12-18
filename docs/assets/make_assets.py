@@ -194,6 +194,51 @@ class Sketch:
         head = self.arrowhead(x2, y2, ang, stroke, size=13.5, width=width)
         return (shaft, head) if split else (shaft + head)
 
+    def circle(self, cx, cy, r, stroke, width=1.9, rough=0.8, fill: str = "none", fill_opacity: float = 1.0) -> str:
+        out = []
+        if fill != "none":
+            out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{fill}" fill-opacity="{fill_opacity}"/>')
+        k = r * 1.04
+        for _ in range(2):
+            pts = [
+                (cx + r + self.j(rough), cy + self.j(rough)),
+                (cx + self.j(rough), cy + r + self.j(rough)),
+                (cx - r + self.j(rough), cy + self.j(rough)),
+                (cx + self.j(rough), cy - r + self.j(rough)),
+            ]
+            ctrls = [
+                (cx + k + self.j(rough), cy + k + self.j(rough)),
+                (cx - k + self.j(rough), cy + k + self.j(rough)),
+                (cx - k + self.j(rough), cy - k + self.j(rough)),
+                (cx + k + self.j(rough), cy - k + self.j(rough)),
+            ]
+            d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+            for i in range(4):
+                p2 = pts[(i + 1) % 4]
+                c = ctrls[i]
+                d += f" Q{c[0]:.1f} {c[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+            out.append(f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="{width}" stroke-linecap="round"/>')
+        return "".join(out)
+
+    def poly(self, pts, stroke, width=1.9, rough=1.0, closed=True, dash: str = "") -> str:
+        out = []
+        n = len(pts)
+        limit = n if closed else n - 1
+        for i in range(limit):
+            a = pts[i]
+            b = pts[(i + 1) % n]
+            out.append(self.line(a[0], a[1], b[0], b[1], stroke, width=width, rough=rough, dash=dash))
+        return "".join(out)
+
+    def spark(self, cx, cy, r, stroke, width=1.8) -> str:
+        d = r * 0.52
+        return "".join([
+            self.line(cx - r, cy, cx + r, cy, stroke, width=width, rough=0.5),
+            self.line(cx, cy - r, cx, cy + r, stroke, width=width, rough=0.5),
+            self.line(cx - d, cy - d, cx + d, cy + d, stroke, width=width * 0.8, rough=0.4),
+            self.line(cx - d, cy + d, cx + d, cy - d, stroke, width=width * 0.8, rough=0.4),
+        ])
+
 
 def soft_fill(t: Theme, x: float, y: float, w: float, h: float, rx: float = 6) -> str:
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{t.accent}" fill-opacity="{t.fill_opacity}"/>'
@@ -748,6 +793,188 @@ def roles_sketch() -> str:
     )
 
 
+def _rotated_rect(cx, cy, w, h, deg):
+    rad = math.radians(deg)
+    ca, sa = math.cos(rad), math.sin(rad)
+    hw, hh = w / 2, h / 2
+    return [
+        (cx + dx * ca - dy * sa, cy + dx * sa + dy * ca)
+        for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))
+    ]
+
+
+def role_vignettes() -> str:
+    """Five minimal hand-drawn visual metaphors (one per role) displayed inside the role dossier."""
+    W, H = 420, 116
+    ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
+    svgs: list[str] = []
+
+    # 1. Chief of Staff: calm bell (1 ripple) -> open Today checklist page + collapsed backlog
+    s = Sketch(seed=81)
+    b = []
+    # Bell dome & rim
+    b.append(s.circle(52, 24, 4.2, ink, width=1.7, rough=0.4))
+    b.append(s.curve(52, 28, 35, 34, 30, 68, ink, width=2.0, rough=0.9))
+    b.append(s.curve(52, 28, 69, 34, 74, 68, ink, width=2.0, rough=0.9))
+    b.append(s.line(25, 68, 79, 68, ink, width=2.1, rough=0.8))
+    b.append(s.circle(52, 74, 4.5, accent, width=1.7, rough=0.4, fill=accent, fill_opacity=0.22))
+    # One calm ripple arc
+    b.append(s.curve(82, 40, 92, 52, 82, 64, accent, width=1.9, rough=0.6))
+    b.append(EXCALI.text("1 push", 52, 102, 14, quiet, "middle"))
+    # Flow arrow
+    b.append(s.curved_arrow(102, 52, 130, 44, 158, 52, quiet, width=1.8))
+    # Open Today page
+    b.append(s.poly([(172, 10), (398, 10), (398, 104), (172, 104)], ink, width=1.9, rough=1.0))
+    b.append(f'<rect x="184" y="20" width="202" height="16" rx="3" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+    b.append(s.line(192, 28, 286, 28, accent, width=2.0, rough=0.6))
+    # Row 1 checked
+    b.append(s.poly([(186, 44), (196, 44), (196, 54), (186, 54)], accent, width=1.6, rough=0.4))
+    b.append(s.poly([(188, 49), (191, 52), (197, 45)], accent, width=1.8, rough=0.3, closed=False))
+    b.append(s.line(206, 49, 348, 49, ink, width=1.8, rough=0.7))
+    # Row 2 open
+    b.append(s.poly([(186, 62), (196, 62), (196, 72), (186, 72)], quiet, width=1.6, rough=0.4))
+    b.append(s.line(206, 67, 322, 67, quiet, width=1.8, rough=0.7))
+    # Collapsed backlog triangle + label
+    b.append(s.poly([(187, 84), (195, 88.5), (187, 93)], quiet, width=1.5, rough=0.3))
+    b.append(EXCALI.text("backlog collapsed", 204, 93, 13.5, quiet))
+    svgs.append(
+        f'<svg class="role-vignette active" data-vignette="chief" xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {W} {H}" role="img" aria-label="Hand-drawn sketch of one calm bell push opening a single Today checklist page with a collapsed backlog.">'
+        f"{''.join(b)}</svg>"
+    )
+
+    # 2. Librarian: tilted loose slips -> gate arch -> one living markdown page
+    s = Sketch(seed=83)
+    b = []
+    for cx, cy, deg in ((36, 28, -9), (60, 56, 7), (34, 80, -5)):
+        pts = _rotated_rect(cx, cy, 38, 24, deg)
+        b.append(s.poly(pts, quiet, width=1.7, rough=0.6))
+        b.append(s.line(cx - 10, cy - 3, cx + 10, cy - 3, quiet, width=1.3, rough=0.4))
+        b.append(s.line(cx - 10, cy + 4, cx + 6, cy + 4, quiet, width=1.3, rough=0.4))
+    b.append(EXCALI.text("events", 48, 108, 13.5, quiet, "middle"))
+    # Converging flow into small gate arch
+    b.append(s.curve(68, 30, 114, 34, 146, 52, quiet, width=1.6, rough=0.7))
+    b.append(s.curve(84, 56, 116, 56, 146, 56, quiet, width=1.6, rough=0.7))
+    b.append(s.curve(66, 80, 114, 78, 146, 60, quiet, width=1.6, rough=0.7))
+    # Gate arch + checkmark
+    b.append(s.curve(156, 78, 156, 30, 178, 30, accent, width=2.0, rough=0.6))
+    b.append(s.curve(178, 30, 200, 30, 200, 78, accent, width=2.0, rough=0.6))
+    b.append(s.line(152, 78, 204, 78, accent, width=1.8, rough=0.6))
+    b.append(s.poly([(170, 56), (176, 62), (187, 48)], accent, width=2.1, rough=0.4, closed=False))
+    b.append(EXCALI.text("gate", 178, 100, 13.5, accent, "middle"))
+    b.append(s.arrow(208, 55, 240, 55, accent, width=1.9))
+    # Living page on right
+    b.append(s.poly([(250, 10), (404, 10), (404, 104), (250, 104)], ink, width=1.9, rough=1.0))
+    b.append(f'<rect x="260" y="20" width="134" height="24" rx="4" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+    b.append(s.poly([(260, 20), (394, 20), (394, 44), (260, 44)], accent, width=1.6, rough=0.5))
+    b.append(EXCALI.text("1 live block", 327, 36, 13.5, accent, "middle"))
+    b.append(s.line(264, 60, 384, 60, quiet, width=1.7, rough=0.7))
+    b.append(s.line(264, 74, 362, 74, quiet, width=1.7, rough=0.7))
+    b.append(s.line(264, 88, 340, 88, quiet, width=1.7, rough=0.7))
+    svgs.append(
+        f'<svg class="role-vignette" data-vignette="librarian" xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {W} {H}" role="img" aria-label="Hand-drawn sketch of loose event slips passing a checked gate arch into one living project note.">'
+        f"{''.join(b)}</svg>"
+    )
+
+    # 3. Local Privacy Bridge: Mac laptop + padlock + dashed privacy wall -> scrubbed bullets
+    s = Sketch(seed=89)
+    b = []
+    # Laptop screen + soft tint
+    b.append(f'<rect x="34" y="12" width="144" height="72" rx="4" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+    b.append(s.poly([(34, 12), (178, 12), (178, 84), (34, 84)], ink, width=2.0, rough=0.9))
+    # Laptop angled base
+    b.append(s.poly([(16, 94), (34, 84), (178, 84), (196, 94)], ink, width=2.0, rough=0.9))
+    # Tiny journal + code mark inside screen
+    b.append(s.poly([(50, 24), (78, 24), (78, 56), (50, 56)], ink, width=1.5, rough=0.5))
+    b.append(s.line(56, 34, 72, 34, quiet, width=1.3, rough=0.4))
+    b.append(s.line(56, 44, 68, 44, quiet, width=1.3, rough=0.4))
+    b.append(s.poly([(124, 32), (114, 40), (124, 48)], ink, width=1.6, rough=0.4, closed=False))
+    b.append(s.line(134, 49, 140, 31, ink, width=1.5, rough=0.4))
+    b.append(s.poly([(148, 32), (158, 40), (148, 48)], ink, width=1.6, rough=0.4, closed=False))
+    b.append(EXCALI.text("Ollama on demand", 106, 74, 13, accent, "middle"))
+    b.append(EXCALI.text("Mac only", 106, 111, 13.5, quiet, "middle"))
+    # Padlock on Mac side of wall
+    b.append(s.curve(202, 74, 202, 62, 210, 62, ink, width=1.6, rough=0.4))
+    b.append(s.curve(210, 62, 218, 62, 218, 74, ink, width=1.6, rough=0.4))
+    b.append(s.poly([(198, 74), (222, 74), (222, 92), (198, 92)], ink, width=1.6, rough=0.5))
+    # Dashed privacy wall
+    b.append(s.line(238, 8, 238, 108, ink, width=1.9, rough=0.7, dash="6 6"))
+    # Clean scrubbed arrow crossing wall
+    b.append(s.arrow(194, 44, 286, 44, accent, width=2.0))
+    # Scrubbed lines on cloud side
+    for yy, endx in ((32, 396), (48, 382), (64, 366)):
+        b.append(s.circle(300, yy, 2.8, accent, width=1.5, rough=0.3, fill=accent, fill_opacity=0.35))
+        b.append(s.line(312, yy, endx, yy, quiet, width=1.8, rough=0.6))
+    b.append(EXCALI.text("scrubbed only", 348, 92, 13.5, accent, "middle"))
+    svgs.append(
+        f'<svg class="role-vignette" data-vignette="bridge" xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {W} {H}" role="img" aria-label="Hand-drawn sketch of a Mac laptop running Ollama on demand behind a dashed privacy wall with only scrubbed lines crossing.">'
+        f"{''.join(b)}</svg>"
+    )
+
+    # 4. Portfolio Scout: diverging git commit tracks (private ahead) -> 3 hand-drawn idea sparks
+    s = Sketch(seed=97)
+    b = []
+    # Public branch track
+    b.append(s.line(20, 76, 152, 76, quiet, width=1.9, rough=0.8))
+    for cx in (36, 82, 128):
+        b.append(s.circle(cx, 76, 6.2, ink, width=1.8, rough=0.4, fill="var(--paper)", fill_opacity=1.0))
+    b.append(EXCALI.text("public", 82, 102, 13.5, quiet, "middle"))
+    # Forking private branch pulling ahead
+    b.append(s.curve(128, 70, 140, 36, 162, 36, accent, width=2.0, rough=0.7))
+    b.append(s.line(162, 36, 240, 36, accent, width=2.0, rough=0.7))
+    for cx in (166, 198, 230):
+        b.append(s.circle(cx, 36, 6.2, accent, width=1.9, rough=0.4, fill=accent, fill_opacity=0.25))
+    b.append(EXCALI.text("private ahead", 192, 18, 13.5, accent, "middle"))
+    # Gentle arrow to 3 sparks
+    b.append(s.curved_arrow(244, 52, 266, 56, 286, 56, quiet, width=1.7))
+    for cy, lbl in ((26, "personal itch"), (58, "portfolio gap"), (90, "tech trend")):
+        b.append(s.spark(302, cy, 6.5, accent, width=1.7))
+        b.append(EXCALI.text(lbl, 318, cy + 5, 13.5, ink))
+    svgs.append(
+        f'<svg class="role-vignette" data-vignette="scout" xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {W} {H}" role="img" aria-label="Hand-drawn sketch of a private git branch ahead of a public branch feeding three weekend project idea sparks.">'
+        f"{''.join(b)}</svg>"
+    )
+
+    # 5. Study Coach: open book <-> review seal <-> skewed stack of flashcards
+    s = Sketch(seed=101)
+    b = []
+    # Open book (left and right curved pages)
+    b.append(s.line(74, 24, 74, 82, ink, width=1.9, rough=0.5))
+    b.append(s.curve(20, 20, 48, 16, 74, 24, ink, width=1.9, rough=0.7))
+    b.append(s.curve(20, 78, 48, 74, 74, 82, ink, width=1.9, rough=0.7))
+    b.append(s.line(20, 20, 20, 78, ink, width=1.9, rough=0.7))
+    b.append(s.curve(74, 24, 100, 16, 128, 20, ink, width=1.9, rough=0.7))
+    b.append(s.curve(74, 82, 100, 74, 128, 78, ink, width=1.9, rough=0.7))
+    b.append(s.line(128, 20, 128, 78, ink, width=1.9, rough=0.7))
+    for yy in (38, 52, 64):
+        b.append(s.line(30, yy, 64, yy + 2, quiet, width=1.4, rough=0.5))
+        b.append(s.line(84, yy + 2, 118, yy, quiet, width=1.4, rough=0.5))
+    b.append(EXCALI.text("study notes", 74, 104, 13.5, quiet, "middle"))
+    # Bidirectional arcs + central review seal
+    b.append(s.curved_arrow(144, 34, 204, 18, 264, 34, quiet, width=1.7))
+    b.append(s.curved_arrow(264, 72, 204, 88, 144, 72, quiet, width=1.7))
+    b.append(s.circle(204, 53, 13.5, accent, width=1.9, rough=0.5, fill=accent, fill_opacity=0.16))
+    b.append(s.poly([(197, 53), (202, 58), (212, 47)], accent, width=2.0, rough=0.4, closed=False))
+    b.append(EXCALI.text("review", 204, 104, 13.5, accent, "middle"))
+    # Stacked tilted flashcards
+    b.append(s.poly(_rotated_rect(344, 52, 98, 58, 6), quiet, width=1.5, rough=0.7))
+    b.append(s.poly(_rotated_rect(340, 52, 98, 58, -4), quiet, width=1.6, rough=0.7))
+    b.append(f'<rect x="288" y="22" width="98" height="58" rx="5" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
+    b.append(s.poly([(288, 22), (386, 22), (386, 80), (288, 80)], ink, width=2.0, rough=0.8))
+    b.append(EXCALI.text("?", 337, 61, 28, accent, "middle"))
+    b.append(EXCALI.text("quiz cards", 338, 104, 13.5, quiet, "middle"))
+    svgs.append(
+        f'<svg class="role-vignette" data-vignette="coach" xmlns="http://www.w3.org/2000/svg" '
+        f'viewBox="0 0 {W} {H}" role="img" aria-label="Hand-drawn sketch of an open study notebook bridged to a stack of quiz flashcards through a review seal.">'
+        f"{''.join(b)}</svg>"
+    )
+
+    return "\n        ".join(svgs)
+
+
 def inject_inline_svgs() -> None:
     index_path = ROOT / "index.html"
     if not index_path.exists():
@@ -756,6 +983,7 @@ def inject_inline_svgs() -> None:
     replacements = [
         ("flow-svg", flow(THEMES[0], inline=True)),
         ("roles-svg", roles_sketch()),
+        ("role-vignettes", role_vignettes()),
         ("ntfy-svg", ntfy_sketch()),
         ("models-svg", models_sketch()),
         ("gate-svg", gate_sketch()),
