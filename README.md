@@ -12,11 +12,11 @@ all about notes, agents and memory.
   <img alt="Hand-drawn diagram of the context hub flow. Notes, tasks and chats leave append-only events, a sync runs four times a day to update one private vault, and every agent and chat reads it through MCP." src="assets/flow-light.svg">
 </picture>
 
-One private vault sits in the middle. Five quiet roles keep it current: a morning briefing and task housekeeper, a librarian refreshing living project states, a local privacy bridge on the Mac, a portfolio scout and a review-gated study coach. Claude, Codex, Gemini and a local model share one MCP index, compiled rules, learned corrections and reusable skills, while every automated note edit passes a deterministic script gate before reaching main.
+One private vault sits in the middle. Five quiet roles keep it current with the right tool for each job: a deterministic chief of staff (zero LLM), a gated cloud librarian, a local on-device privacy bridge, a hybrid portfolio scout reading live public tech feeds and an on-demand review-gated study coach. Claude, Codex, Gemini and a local model share hybrid semantic-plus-lexical MCP search, compiled rules, learned corrections, reusable skills and a deterministic memory health audit.
 
-The interactive explainer page, with walkthrough, vault layers and daily workflows: [davidsthrm.github.io/context-hub](https://davidsthrm.github.io/context-hub/)
+The interactive explainer page, with walkthrough, vault layers, five-role roster and daily workflows: [davidsthrm.github.io/context-hub](https://davidsthrm.github.io/context-hub/)
 
-**so far:** one vault, five quiet roles, read by Claude, Codex, Gemini and a local model across Mac, iPhone and iPad, synced four times a day.
+**so far:** one vault, five quiet roles and hybrid MCP search across Claude, Codex, Gemini and Ollama on Mac, iPhone and iPad, synced four times a day. Next up: calendar free/busy awareness, a Notion project ideas page, earlier study courses and team project sync.
 
 <sub>in daily use, the vault itself stays private<br>
 obsidian, notion api, ntfy, github actions, cloudflare workers, mcp, ollama, python<br>

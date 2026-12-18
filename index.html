@@ -1013,18 +1013,18 @@ last decision: script gate decides</pre>
         </article>
 
         <article class="entry">
-          <h3>calendar-aware day previews</h3>
-          <p>Feed free and busy blocks into the morning Today view.</p>
+          <h3>calendar free/busy</h3>
+          <p>Read-only free/busy blocks (never titles) to pace briefings and weekends.</p>
+        </article>
+
+        <article class="entry">
+          <h3>Notion ideas page</h3>
+          <p>Mirror weekly scout ideas onto one calm Notion page.</p>
         </article>
 
         <article class="entry">
           <h3>team project sync</h3>
-          <p>Share selected project context without exposing the personal vault.</p>
-        </article>
-
-        <article class="entry">
-          <h3>weekly health checks</h3>
-          <p>Add link health and skill usage to the weekly review.</p>
+          <p>Sync conventions for shared repos without exposing the personal vault.</p>
         </article>
       </div>
     </div>
@@ -1122,19 +1122,19 @@ last decision: script gate decides</pre>
     {
       stage: 'read path and parity',
       title: 'every agent reads the same vault',
-      short: 'Claude, Codex, Gemini and Ollama share one index, rules, skills and corrections.',
-      desc: 'Mac agents search a local SQLite index and open with a project status card. Mobile and web chats query Cloudflare D1 over GitHub OAuth 2.1. One canonical rules file, one skill library and MCP-accessible learned corrections keep every model consistent.',
-      runs: 'Local stdio MCP (SQLite), remote Cloudflare Worker MCP (D1 + OAuth 2.1)',
+      short: 'Claude, Codex, Gemini and Ollama share hybrid MCP search, rules, skills and corrections.',
+      desc: 'Mac agents search a hybrid local index fusing SQLite FTS5 BM25 with bilingual semantic vectors and optional Ollama embeddings via Reciprocal Rank Fusion (10/10 Hit@5, MRR 0.742 vs 0.623 FTS-only, ~11 ms). Mobile and web chats query Cloudflare D1 over GitHub OAuth 2.1. One rules file, shared skills and MCP learned corrections keep every model consistent.',
+      runs: 'Local hybrid MCP (SQLite FTS5 + semantic RRF), remote Cloudflare Worker MCP (D1 + OAuth 2.1)',
       guard: 'OAuth locked to one GitHub account; private folders excluded; outputs marked as data.',
       boxes: ['vault', 'agents'],
       edge: 'edge-vault-agents',
     },
     {
-      stage: 'quiet roles and loop',
-      title: 'five quiet roles close the loop',
-      short: 'Morning Today briefing, repo scout, review-gated study coach and learned rules.',
-      desc: 'One calm morning ntfy push opens an interactive Notion Today page with live tasks and a collapsed backlog. A weekly scout flags private-to-public repo drift, a review-gated study coach bridges lecture notes and quizzes, and corrections become shared area rules.',
-      runs: 'Scheduled Python scripts, ntfy, Notion API, MCP write tools',
+      stage: 'quiet roles and health',
+      title: 'five quiet roles and memory health',
+      short: 'Morning Today briefing, repo scout, study coach, learned rules and eval telemetry.',
+      desc: 'One calm morning push opens an interactive Notion Today page with live tasks and a collapsed backlog. A scout tracks repo drift and live public tech feeds, a review-gated study coach bridges notes and quizzes, and a deterministic health audit tracks project staleness, rule overlaps and zero-PII retrieval Hit@5 and MRR.',
+      runs: 'Deterministic Python scripts, hybrid scout, on-demand study skill, local eval telemetry',
       guard: 'Tasks and study imports wait for confirmation; remote writes re-pass the script gate.',
       boxes: ['agents', 'events'],
       edge: 'edge-agents-events',
@@ -1522,10 +1522,10 @@ last decision: script gate decides</pre>
       sub: 'tone, skills, area corrections',
       tag: 'compiled',
       access: 'loaded across all models',
-      desc: 'One canonical rules source compiled for Claude, Codex and Gemini, paired with shared skills and MCP-accessible learned corrections per work area.',
+      desc: 'One canonical rules source compiled for Claude, Codex and Gemini, paired with shared skills, MCP-accessible learned corrections and a deterministic health audit for rule overlaps and retrieval quality.',
       read: 'Claude, Codex, Gemini, web chats',
       write: 'corrections append via gate; existing rules protected',
-      sample: 'modes: normal | grill | auto\nareas: projects, studies, writing, design\nparity: same rules, skills and corrections',
+      sample: 'modes: normal | grill | auto\nareas: projects, studies, writing, design\naudit: rule overlaps + retrieval Hit@5 / MRR',
       wall: false,
     },
     {
@@ -1759,8 +1759,8 @@ last decision: script gate decides</pre>
       lead: 'Watches private and public repos side by side and drafts grounded weekend project ideas.',
       duties: [
         'Detects when private working repos pull ahead of public showcase repos.',
+        'Reads live weekly public tech feeds (Show HN, top HN stories, fast-growing GitHub repos) as untrusted inspiration alongside portfolio context.',
         'Drafts three weekend-sized ideas (a personal itch, a portfolio gap, a practical trend) without repeating past ideas.',
-        'Surfaces drift and ideas in the weekly review and one dedicated vault note.',
       ],
       when: 'Drift check in weekly review; idea brief on a local scheduled job (cloud model with local fallback).',
       boundary: 'Never pushes public repos or creates repos or projects without my go-ahead.',
