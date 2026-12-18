@@ -373,56 +373,56 @@ def hero(t: Theme) -> str:
 
 # ---------------------------------------------------------------- 3. Inline supporting sketches for index.html
 def ntfy_sketch() -> str:
-    """Interactive left sketch under 'in daily life': click 'done' or '+1 week' to see Notion update."""
+    """Interactive left sketch under 'in daily life': 1 calm morning ntfy push -> interactive Notion Today page."""
     W, H = 560, 196
     s = Sketch(seed=41)
     ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
-    body: list[str] = [EXCALI.text("morning push via ntfy", 6, 22, 18.5, quiet)]
+    body: list[str] = [EXCALI.text("one calm morning push via ntfy", 6, 22, 18.5, quiet)]
 
-    # Phone notification box (flush left x=6)
+    # Single calm briefing box (flush left x=6)
     px, py, pw, ph = 6, 38, 286, 150
     body.append(f'<rect x="{px + 2}" y="{py + 2}" width="{pw - 4}" height="{ph - 4}" rx="8" fill="{accent}" fill-opacity="var(--vault-fill)"/>')
     body.append(s.box(px, py, pw, ph, ink))
-    EXCALI.fits("due today", 22, pw - 24)
-    body.append(EXCALI.text("due today", px + 20, py + 38, 22, ink))
-    EXCALI.fits("tasks needing attention", 17, pw - 24)
-    body.append(EXCALI.text("tasks needing attention", px + 20, py + 68, 17, ink, opacity=0.76))
+    EXCALI.fits("today’s focus", 22, pw - 24)
+    body.append(EXCALI.text("today’s focus", px + 20, py + 38, 22, ink))
+    EXCALI.fits("1 push, no alert flood", 17, pw - 24)
+    body.append(EXCALI.text("1 push, no alert flood", px + 20, py + 68, 17, ink, opacity=0.76))
 
-    # Interactive action chips inside the notification
+    # Interactive view chips: Today view vs collapsed Backlog
     body.append(
-        f'<g class="sketch-btn active" data-ntfy="done" tabindex="0" role="button" aria-pressed="true" aria-label="Try done action">'
-        f'<rect class="chip-bg" x="{px + 20}" y="{py + 94}" width="100" height="36" rx="6"/>'
-        f'<g class="chip-frame">{s.box(px + 20, py + 94, 100, 36, ink, width=1.8)}</g>'
-        f'{EXCALI.text("done", px + 70, py + 118, 17, ink, "middle")}</g>'
+        f'<g class="sketch-btn active" data-ntfy="today" tabindex="0" role="button" aria-pressed="true" aria-label="Show Today view">'
+        f'<rect class="chip-bg" x="{px + 20}" y="{py + 94}" width="106" height="36" rx="6"/>'
+        f'<g class="chip-frame">{s.box(px + 20, py + 94, 106, 36, ink, width=1.8)}</g>'
+        f'{EXCALI.text("today", px + 73, py + 118, 17, ink, "middle")}</g>'
     )
     body.append(
-        f'<g class="sketch-btn" data-ntfy="defer" tabindex="0" role="button" aria-pressed="false" aria-label="Try plus one week action">'
-        f'<rect class="chip-bg" x="{px + 136}" y="{py + 94}" width="128" height="36" rx="6"/>'
-        f'<g class="chip-frame">{s.box(px + 136, py + 94, 128, 36, ink, width=1.8)}</g>'
-        f'{EXCALI.text("+1 week", px + 200, py + 118, 17, ink, "middle")}</g>'
+        f'<g class="sketch-btn" data-ntfy="backlog" tabindex="0" role="button" aria-pressed="false" aria-label="Show collapsed Backlog view">'
+        f'<rect class="chip-bg" x="{px + 142}" y="{py + 94}" width="122" height="36" rx="6"/>'
+        f'<g class="chip-frame">{s.box(px + 142, py + 94, 122, 36, ink, width=1.8)}</g>'
+        f'{EXCALI.text("backlog", px + 203, py + 118, 17, ink, "middle")}</g>'
     )
 
-    # Interactive arrow -> Notion (flush right x=554)
-    shaft, head = s.arrow(302, 113, 404, 113, ink, split=True)
-    EXCALI.fits("signed tap", 15.5, 92)
+    # Interactive arrow -> Notion Today page (flush right x=554)
+    shaft, head = s.arrow(302, 113, 398, 113, ink, split=True)
+    EXCALI.fits("1 tap", 15.5, 84)
     body.append(
         f'<g class="flow-edge active" id="ntfy-edge">'
         f'<g class="edge-base">{shaft}{head}</g>'
         f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{shaft}</g><g class="edge-head">{head}</g></g>'
-        f'<g class="edge-label">{EXCALI.text("signed tap", 353, 97, 15.5, quiet, "middle")}</g></g>'
+        f'<g class="edge-label">{EXCALI.text("1 tap", 350, 97, 15.5, quiet, "middle")}</g></g>'
     )
     body.append(
         f'<g class="ntfy-target">'
-        f'<g class="node-frame">{s.box(412, 65, 142, 96, ink)}</g>'
-        f'{EXCALI.text("Notion", 483, 106, 22, ink, "middle")}'
-        f'<g class="ntfy-state" data-state="done">{EXCALI.text("marked done", 483, 136, 16.5, accent, "middle")}</g>'
-        f'<g class="ntfy-state" data-state="defer" style="opacity:0">{EXCALI.text("moved +1 wk", 483, 136, 16.5, accent, "middle")}</g>'
+        f'<g class="node-frame">{s.box(406, 65, 148, 96, ink)}</g>'
+        f'{EXCALI.text("Notion", 480, 106, 22, ink, "middle")}'
+        f'<g class="ntfy-state" data-state="today">{EXCALI.text("live Today", 480, 136, 16.5, accent, "middle")}</g>'
+        f'<g class="ntfy-state" data-state="backlog" style="opacity:0">{EXCALI.text("tucked away", 480, 136, 16.5, accent, "middle")}</g>'
         f"</g>"
     )
 
     return (
         f'<svg class="support-svg" id="ntfy-sketch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-label="Interactive hand-drawn sketch: tap done or plus one week on a morning ntfy notification to update Notion via a signed tap.">'
+        f'role="img" aria-label="Interactive hand-drawn sketch: one calm morning ntfy push opens a Notion Today page with live Today tasks and a collapsed backlog.">'
         f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
         f"{''.join(body)}</svg>"
     )

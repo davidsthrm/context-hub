@@ -12,11 +12,11 @@ all about notes, agents and memory.
   <img alt="Hand-drawn diagram of the context hub flow. Notes, tasks and chats leave append-only events, a sync runs four times a day to update one private vault, and every agent and chat reads it through MCP." src="assets/flow-light.svg">
 </picture>
 
-One private vault sits in the middle. Claude, Codex, Gemini and a local model search it through MCP, on the Mac or through a small Cloudflare Worker that only I can sign in to. Coding sessions and chats leave short append-only events, and four times a day a sync mirrors Notion, scans my repositories and files open events into the right notes: a language model drafts on a branch, and a script checks and merges what passes.
+One private vault sits in the middle. Five quiet roles keep it current: a morning briefing and task housekeeper, a librarian refreshing living project states, a local privacy bridge on the Mac, a portfolio scout and a review-gated study coach. Claude, Codex, Gemini and a local model share one MCP index, compiled rules, learned corrections and reusable skills, while every automated note edit passes a deterministic script gate before reaching main.
 
-The interactive explainer page, with deeper detail on each part and rule: [davidsthrm.github.io/context-hub](https://davidsthrm.github.io/context-hub/)
+The interactive explainer page, with walkthrough, vault layers and daily workflows: [davidsthrm.github.io/context-hub](https://davidsthrm.github.io/context-hub/)
 
-**so far:** one vault, read by Claude, Codex, Gemini and a local model on my Mac, iPhone and iPad, and kept up to date four times a day.
+**so far:** one vault, five quiet roles, read by Claude, Codex, Gemini and a local model across Mac, iPhone and iPad, synced four times a day.
 
 <sub>in daily use, the vault itself stays private<br>
 obsidian, notion api, ntfy, github actions, cloudflare workers, mcp, ollama, python<br>

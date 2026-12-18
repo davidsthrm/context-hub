@@ -1,2 +1,2 @@
 # Status
-Interactive explainer page with hand-drawn walkthrough, inside-the-vault explorer, interactive sketches, calm-day section, what's next and README hero ready locally; awaiting push to main.
+Interactive explainer page and README updated for v2 (five quiet roles, interactive Notion Today view, local privacy bridge, cross-model parity, review-gated study coach); ready locally, awaiting push to main.
