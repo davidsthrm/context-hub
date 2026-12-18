@@ -686,6 +686,68 @@ def calm_day_mobile_sketch() -> str:
     )
 
 
+def roles_sketch() -> str:
+    """Interactive hand-drawn roster: 5 specialized roles feeding into the central vault."""
+    W, H = 680, 398
+    s = Sketch(seed=73)
+    ink, quiet, accent = "var(--ink)", "var(--quiet)", "var(--accent)"
+    body: list[str] = []
+
+    roles = [
+        ("chief", "chief of staff", "plain script, zero LLM", 12, 141),
+        ("librarian", "librarian", "cloud model + script gate", 90, 170),
+        ("bridge", "local privacy bridge", "on-device model, Mac only", 168, 199),
+        ("scout", "portfolio scout", "script drift + weekly brief", 246, 228),
+        ("coach", "study coach", "on-demand skill, review-gated", 324, 257),
+    ]
+
+    rx, rw, rh = 6, 354, 62
+    vx, vy, vw, vh = 486, 125, 188, 148
+
+    # Central vault hub on the right (flush right x=674)
+    body.append(
+        f'<rect x="{vx + 2}" y="{vy + 2}" width="{vw - 4}" height="{vh - 4}" rx="8" '
+        f'fill="{accent}" fill-opacity="var(--vault-fill)"/>'
+    )
+    body.append(s.box(vx, vy, vw, vh, ink))
+    EXCALI.fits("vault", 25, vw - 24)
+    body.append(EXCALI.text("vault", vx + vw / 2, vy + 52, 25, ink, "middle"))
+    EXCALI.fits("plain markdown", 17, vw - 24)
+    body.append(EXCALI.text("plain markdown", vx + vw / 2, vy + 86, 17, ink, "middle", opacity=0.76))
+    EXCALI.fits("one source of truth", 16, vw - 20)
+    body.append(EXCALI.text("one source of truth", vx + vw / 2, vy + 112, 16, quiet, "middle"))
+
+    # Five clickable hand-drawn role nodes + animated hand-drawn curved arrows
+    for idx, (rid, title, sub, y, ty) in enumerate(roles):
+        active = " active" if idx == 0 else ""
+        pressed = "true" if idx == 0 else "false"
+        cy = y + rh / 2
+        cx = (rx + rw + vx) / 2
+        shaft, head = s.curved_arrow(rx + rw + 10, cy, cx, (cy + ty) / 2, vx - 12, ty, quiet, width=2.0, split=True)
+        body.append(
+            f'<g class="flow-edge{active}" data-role-edge="{rid}">'
+            f'<g class="edge-base">{shaft}{head}</g>'
+            f'<g class="edge-active" aria-hidden="true"><g class="edge-shaft">{shaft}</g><g class="edge-head">{head}</g></g></g>'
+        )
+        EXCALI.fits(title, 20.5, rw - 28)
+        EXCALI.fits(sub, 15.5, rw - 28)
+        body.append(
+            f'<g class="role-node{active}" data-role="{rid}" tabindex="0" role="tab" '
+            f'aria-selected="{pressed}" aria-label="Inspect {title}">'
+            f'<rect class="node-bg" x="{rx}" y="{y}" width="{rw}" height="{rh}" rx="7"/>'
+            f'<g class="node-frame">{s.box(rx, y, rw, rh, ink, width=2.0)}</g>'
+            f'{EXCALI.text(title, rx + 20, y + 30, 20.5, ink)}'
+            f'{EXCALI.text(sub, rx + 20, y + 51, 15.5, quiet)}</g>'
+        )
+
+    return (
+        f'<svg class="support-svg" id="roles-sketch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
+        f'role="tablist" aria-label="Five specialized roles around the vault. Select any role to read its responsibilities.">'
+        f"<!-- text: Excalifont outlines, SIL Open Font License 1.1 -->"
+        f"{''.join(body)}</svg>"
+    )
+
+
 def inject_inline_svgs() -> None:
     index_path = ROOT / "index.html"
     if not index_path.exists():
@@ -693,6 +755,7 @@ def inject_inline_svgs() -> None:
     html = index_path.read_text(encoding="utf-8")
     replacements = [
         ("flow-svg", flow(THEMES[0], inline=True)),
+        ("roles-svg", roles_sketch()),
         ("ntfy-svg", ntfy_sketch()),
         ("models-svg", models_sketch()),
         ("gate-svg", gate_sketch()),

@@ -1,2 +1,2 @@
 # Status
-Interactive explainer page and README updated for v2 (five quiet roles, interactive Notion Today view, local privacy bridge, cross-model parity, review-gated study coach); ready locally, awaiting push to main.
+Interactive explainer page and README ready locally with v2 interactive five-role roster (honest script/LLM/local/hybrid/skill split), vault layers, daily workflows and calm-day timeline; awaiting push to main.
