@@ -1548,8 +1548,8 @@ last decision: script gate decides</pre>
       access: 'local Ollama model on Mac only',
       desc: 'Personal journals and local coding session transcripts stay on the Mac. On-device Ollama extracts a scrubbed traits view and project events without sending raw text to the cloud.',
       read: 'local Ollama on Mac (raw); cloud sees scrubbed view only',
-      write: 'personal notes by hand; local transcript scan automatic',
-      sample: 'model: local Ollama on Mac\ninputs: personal notes + local coding logs\ncloud access: raw text denied',
+      write: 'personal notes by hand; local transcript scan on demand',
+      sample: 'model: local Ollama (on demand, auto-unloads)\ninputs: personal notes + local coding logs\ncloud access: raw text denied',
       wall: false,
     },
     {
@@ -1749,7 +1749,7 @@ last decision: script gate decides</pre>
         'Strips sensitive categories locally before anything leaves the model.',
         'Emits only scrubbed summary events and a compact traits file for other agents.',
       ],
-      when: 'Periodic local background job on the Mac.',
+      when: 'Periodic local job; Ollama loads only when new notes or transcripts exist and unloads right after each run to free RAM and battery.',
       boundary: 'Raw personal notes and private details never leave the machine.',
     },
     {
