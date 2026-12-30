@@ -37,6 +37,7 @@
   --tab-on: oklch(99% 0.004 95);
   --accent-soft: oklch(94.8% 0.022 256);
   --focus-ring: oklch(56% 0.19 258);
+  --scrim: oklch(21.8% 0.004 250 / 0.45);
   --radius: 10px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --side: clamp(88px, 10.6vw, 140px);
@@ -55,6 +56,7 @@
     --tab-on: oklch(17.2% 0.013 255);
     --accent-soft: oklch(25.5% 0.04 256);
     --focus-ring: oklch(74.5% 0.165 254);
+    --scrim: oklch(8% 0.02 272 / 0.7);
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -149,6 +151,7 @@ h2 { font-size: 24px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02
   .panel h2 { display: block; grid-column: a / a-out; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; }
   .panel .text { grid-column: b / c; padding-right: 32px; }
   .panel .example { grid-column: c / c-out; margin-top: 0; }
+  .panel .more { grid-column: a / a-out; justify-self: start; align-self: start; margin-top: 16px; }
   .node {
     flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 8px; padding: 12px;
     border: 1.5px solid var(--rule-strong); border-radius: var(--radius); background: var(--surface);
@@ -273,6 +276,92 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
   .chev, .btn, .node { transition: none; }
   .btn:active { transform: none; }
 }
+
+/* detail pop-ups, one per step */
+.more { margin-top: 12px; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; box-shadow: inset 0 0 0 1.5px var(--rule-strong); transition: box-shadow 140ms ease, color 140ms ease; }
+.more:hover { box-shadow: inset 0 0 0 1.5px var(--tab); color: var(--tab); }
+.detail {
+  width: min(920px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto;
+  border: 1.5px solid var(--rule-strong); border-radius: 14px; background: var(--surface); color: var(--ink);
+  opacity: 0; transform: translateY(8px) scale(0.985);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), overlay 180ms allow-discrete, display 180ms allow-discrete;
+}
+.detail[open] { opacity: 1; transform: none; }
+@starting-style { .detail[open] { opacity: 0; transform: translateY(8px) scale(0.985); } }
+.detail::backdrop { background: var(--scrim); }
+.d-head { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
+.d-icon { display: flex; width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--accent-soft); color: var(--tab); }
+.d-icon svg { width: 24px; height: 24px; }
+.d-title { flex: 1; min-width: 0; }
+.d-title p { font-size: 13.5px; color: var(--ink-2); }
+.d-title h2 { margin-top: 2px; font-size: 24px; }
+.d-x { display: flex; width: 40px; height: 40px; flex-shrink: 0; align-items: center; justify-content: center; margin: -6px -8px 0 0; border-radius: 999px; cursor: pointer; color: var(--ink-2); transition: background-color 140ms ease; }
+.d-x:hover { background: var(--paper-3); color: var(--ink); }
+.d-x svg { width: 18px; height: 18px; }
+.d-body { display: grid; gap: 24px; padding: 20px; }
+.d-lead { max-width: 60ch; color: var(--ink-2); }
+.fig { margin-top: 16px; padding: 16px; border-radius: var(--radius); background: var(--paper); font-size: 14px; line-height: 1.45; }
+.fig-cap { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.spec dt { font-size: 13px; color: var(--ink-2); }
+.spec dd { margin: 2px 0 0; font-size: 14.5px; line-height: 1.5; }
+.spec dd + dt { margin-top: 14px; }
+.spec code, .fig code { font-family: var(--font-mono); font-size: 0.92em; }
+.d-foot { display: flex; justify-content: space-between; gap: 12px; padding: 0 20px 20px; }
+.d-foot button { min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-size: 14.5px; font-weight: 500; color: var(--ink-2); transition: background-color 140ms ease, color 140ms ease; }
+.d-foot button:hover { background: var(--paper-3); color: var(--ink); }
+
+/* figures */
+.rows > li { display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.rows > li:first-child { border-top: 0; padding-top: 0; }
+.rows > li:last-child { padding-bottom: 0; }
+.rows b { font-weight: 500; }
+.rows span { color: var(--ink-2); }
+.rows.rec b { font-family: var(--font-mono); font-weight: 400; color: var(--tab); }
+.rows.rec i { display: block; font-style: normal; color: var(--ink); }
+.into { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1.5px solid var(--tab); font-weight: 500; }
+.into svg { width: 18px; height: 18px; color: var(--tab); flex-shrink: 0; }
+.pipe > li { position: relative; padding: 0 0 14px 26px; }
+.pipe > li:last-child { padding-bottom: 0; }
+.pipe > li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 9px; height: 9px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--tab); background: var(--paper); }
+.pipe > li::after { content: ""; position: absolute; left: 8px; top: 17px; bottom: -4px; width: 1.5px; background: var(--rule-strong); }
+.pipe > li:last-child::after { display: none; }
+.pipe b { display: block; font-weight: 500; }
+.pipe span { color: var(--ink-2); }
+.checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.checks span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 13px; }
+.checks svg { width: 12px; height: 12px; color: var(--tab); }
+.exits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.exits div { padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); }
+.exits div + div { background: var(--paper-3); }
+.note > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9rem); gap: 12px; align-items: center; padding: 10px 12px; }
+.note > div + div { margin-top: 4px; }
+.note > div { border-radius: 8px; background: var(--paper-3); }
+.note > div.auto { background: var(--accent-soft); }
+.note span { font-size: 13px; color: var(--ink-2); text-align: right; }
+.bars > li { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 5px 0; }
+.bars .bar { display: flex; align-items: center; gap: 8px; }
+.bars .bar i { display: block; height: 14px; border-radius: 4px; background: var(--tab); min-width: 4px; }
+.bars .bar span { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.life { display: grid; gap: 8px; }
+.life div { padding: 10px 12px; border-radius: 8px; background: var(--paper-3); }
+.life div.mine { background: var(--accent-soft); }
+.life b { display: block; font-weight: 500; }
+.life span { color: var(--ink-2); }
+.grid3 { width: 100%; border-collapse: collapse; }
+.grid3 th, .grid3 td { padding: 8px 10px 8px 0; text-align: left; vertical-align: top; font-weight: 400; border-top: 1px solid var(--rule); }
+.grid3 thead th { border-top: 0; font-size: 13px; color: var(--ink-2); padding-top: 0; }
+.grid3 tbody th { font-weight: 500; }
+.grid3 .no { color: var(--ink-2); }
+.grid3 .yes { color: var(--tab); font-weight: 500; }
+@media (min-width: 48rem) {
+  .d-head { padding: 28px 28px 0; }
+  .d-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; padding: 24px 28px 28px; }
+  .d-foot { padding: 0 28px 24px; }
+  .life { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail { transition: none; transform: none; }
+}
 </style>
 </head>
 <body>
@@ -285,7 +374,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
       <p class="intro">My notes live in a folder of text files I call the vault, my tasks in an app I built for myself. Claude, Codex and Gemini work with both. Follow one decision from a coding session until the next session knows it.</p>
       <div class="walk">
         <button class="btn" id="next" type="button">next step</button>
-        <p class="small" id="count" aria-live="polite">step 1 of 7, or click any step</p>
+        <p class="small" id="count" aria-live="polite">step 1 of 7, click a step for the details</p>
       </div>
     </div>
   </header>
@@ -302,6 +391,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
           <h2>I write where I already am</h2>
           <p class="text">Tasks go into the app, longer notes into Obsidian. What comes up in a coding session or a chat, the AI tool notes down for me.</p>
           <p class="example"><span>the example</span>“We keep the charts in plain SVG, no library.”</p>
+          <button class="more" type="button" data-detail>details</button>
         </div>
       </li>
       <li data-step="log">
@@ -314,6 +404,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
           <h2>Every fact becomes one line</h2>
           <p class="text">Each line has a date and a source. Secrets and private terms are filtered out before it is saved, and no line is changed later.</p>
           <p class="example"><span>the example</span>18 Dec, decision, Meal Planner: charts in plain SVG</p>
+          <button class="more" type="button" data-detail>details</button>
         </div>
       </li>
       <li data-step="check">
@@ -326,6 +417,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
           <h2>A model writes, a script decides</h2>
           <p class="text">Four times a day Claude works the new lines into a copy of the notes. A script looks for secrets, broken links and numbers without a source. What fails waits for me.</p>
           <p class="example"><span>the example</span>One new row in the Meal Planner note, check passed</p>
+          <button class="more" type="button" data-detail>details</button>
         </div>
       </li>
       <li data-step="vault">
@@ -339,6 +431,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
           <h2>The notes are plain text files</h2>
           <p class="text">One note per project holds its status, decisions and pitfalls. I edit them in Obsidian, and Git keeps every older version.</p>
           <p class="example"><span>the example</span>Meal Planner, decisions: charts in plain SVG</p>
+          <button class="more" type="button" data-detail>details</button>
         </div>
       </li>
       <li data-step="tools">
@@ -351,6 +444,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
           <h2>Every AI tool reads the same notes</h2>
           <p class="text">They search the vault and get short excerpts, never the whole folder. A Claude coding session starts with a card: status, latest decisions, open tasks.</p>
           <p class="example"><span>the example</span>The next session finds it on the card</p>
+          <button class="more" type="button" data-detail>details</button>
         </div>
       </li>
       <li data-step="app">
@@ -363,6 +457,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
           <h2>The app shows it and asks me</h2>
           <p class="text">The day plan fits my tasks between the appointments. Suggestions from the helpers wait until I accept them.</p>
           <p class="example"><span>the example</span>Project page, latest decisions: charts in plain SVG</p>
+          <button class="more" type="button" data-detail>details</button>
         </div>
       </li>
       <li data-step="private">
@@ -374,6 +469,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
         <div class="panel" id="p-private" hidden>
           <h2>Only my login opens this part</h2>
           <p class="text">It sits in the same database behind a wall. The app writes none of it to the log or the vault.</p>
+          <button class="more" type="button" data-detail>details</button>
         </div>
       </li>
     </ol>
@@ -449,6 +545,91 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
     <p>by <a href="https://github.com/davidsthrm">david</a>, fonts and licences in the <a href="https://github.com/davidsthrm/context-hub/blob/main/NOTICE.md">notice</a></p>
   </footer>
 </div>
+
+<dialog class="detail" id="d-write" aria-labelledby="dt-write">
+  <div class="d-head">
+    <span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></span>
+    <div class="d-title"><p>step 1 of 7</p><h2 id="dt-write">Four ways into the log</h2></div>
+    <button class="d-x" type="button" data-close aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="d-body">
+    <div><p class="d-lead">I never open a special place to record something. Each tool I already use has its own way of handing a fact over.</p><div class="fig"><ul class="rows"><li><b>Claude Code</b><span>a hook when the session ends</span></li><li><b>Codex</b><span>a job on the Mac reads its session files</span></li><li><b>chat apps</b><span>the tool <code>log_event</code>, one sentence</span></li><li><b>the app</b><span>a thought I mark for the vault</span></li></ul><p class="into"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>one line in the log</p></div><p class="fig-cap">Every way in ends at the same place.</p></div>
+    <dl class="spec"><dt>coding sessions</dt><dd>A hook writes one line per session. For sessions with at least ten exchanges a small model also pulls out the decisions and what I learned.</dd><dt>tools without hooks</dt><dd>Codex keeps its sessions as files on the Mac, so a background job reads them there and matches each one to a project by its working folder.</dd><dt>chats</dt><dd>Claude, Gemini and ChatGPT reach the same server over MCP. <code>log_event</code> takes a kind, a subject and one sentence.</dd><dt>never in the way</dt><dd>The hooks swallow their own errors. A broken sync cannot block a coding session.</dd></dl>
+  </div>
+  <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
+</dialog>
+<dialog class="detail" id="d-log" aria-labelledby="dt-log">
+  <div class="d-head">
+    <span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span>
+    <div class="d-title"><p>step 2 of 7</p><h2 id="dt-log">One line, seven fields</h2></div>
+    <button class="d-x" type="button" data-close aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="d-body">
+    <div><p class="d-lead">The log is a set of text files with one JSON object per line. Lines are only ever added, so a bad run cannot damage what is already there.</p><div class="fig"><ul class="rows rec"><li><b>ts</b><span><i>2026-12-18</i>when it happened</span></li><li><b>source</b><span><i>a coding session</i>which tool wrote it</span></li><li><b>source_id</b><span>the session it came from</span></li><li><b>entity</b><span><i>Meal Planner</i>the note it belongs to</span></li><li><b>kind</b><span><i>decision</i>fact, decision, learning or status</span></li><li><b>text</b><span><i>charts in plain SVG, no library</i>one sentence</span></li><li><b>hash</b><span>a fingerprint of the line</span></li></ul></div><p class="fig-cap">The example line, field by field.</p></div>
+    <dl class="spec"><dt>format</dt><dd>JSON lines in the same Git repo as the notes.</dd><dt>two machines at once</dt><dd>Git merges these files by union: both sides keep their lines, so appending from the Mac and from the server never conflicts.</dd><dt>before a line is saved</dt><dd>Three filters run: one removes secrets such as keys and signed links, one drops lines with terms from my private list, one is a secret scanner.</dd><dt>from a chat</dt><dd>Lines from chat apps wait in a small queue at the edge and join the log with the next sync.</dd></dl>
+  </div>
+  <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
+</dialog>
+<dialog class="detail" id="d-check" aria-labelledby="dt-check">
+  <div class="d-head">
+    <span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="m9 12 2.2 2.2L15 10"/></svg></span>
+    <div class="d-title"><p>step 3 of 7</p><h2 id="dt-check">The model drafts, plain code decides</h2></div>
+    <button class="d-x" type="button" data-close aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="d-body">
+    <div><p class="d-lead">A language model is good at wording and bad at being trusted. So Claude only writes a draft, and a script without any model decides whether the draft may land.</p><div class="fig"><ol class="pipe"><li><b>new lines in the log</b><span>four times a day</span></li><li><b>Claude drafts on a copy</b><span>at most one write per note and run</span></li><li><b>the gate</b><div class="checks"><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.5 2.3 2.3L9.5 3.5"/></svg>links</span><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.5 2.3 2.3L9.5 3.5"/></svg>duplicates</span><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.5 2.3 2.3L9.5 3.5"/></svg>note format</span><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.5 2.3 2.3L9.5 3.5"/></svg>what was touched</span><span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 6.5 2.3 2.3L9.5 3.5"/></svg>secrets</span></div></li><li><b>two ways out</b><div class="exits"><div>passes: lands in the vault</div><div>fails: waits for me</div></div></li></ol></div><p class="fig-cap">One run of the sync.</p></div>
+    <dl class="spec"><dt>the trigger</dt><dd>A Cloudflare Worker starts the GitHub Actions workflow. GitHub’s own timer skipped runs, the Worker does not.</dd><dt>what the model may touch</dt><dd>Only the blocks the sync itself generated. A change to text I wrote by hand becomes a suggestion I have to approve. Notes I marked as reviewed are never changed.</dd><dt>the gate cannot be rewritten</dt><dd>The step that lands a draft always takes its scripts and rules from the main branch, never from the draft it is checking.</dd><dt>a bad run</dt><dd>Costs nothing: the log is untouched and Git has every earlier version of every note.</dd></dl>
+  </div>
+  <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
+</dialog>
+<dialog class="detail" id="d-vault" aria-labelledby="dt-vault">
+  <div class="d-head">
+    <span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span>
+    <div class="d-title"><p>step 4 of 7</p><h2 id="dt-vault">What one note is made of</h2></div>
+    <button class="d-x" type="button" data-close aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="d-body">
+    <div><p class="d-lead">The vault is a folder of Markdown files in a private Git repo. I read and edit it in Obsidian on the Mac, the iPhone and the iPad.</p><div class="fig"><div class="note"><div><code>type, status, tags, source</code><span>properties</span></div><div class="auto">status, decisions, pitfalls<span>written by the sync</span></div><div>my own text<span>no model rewrites it</span></div><div>links to other notes<span>connections</span></div></div></div><p class="fig-cap">A project note, top to bottom.</p></div>
+    <dl class="spec"><dt>every note names its source</dt><dd>Sources have pages of their own. The raw material behind them stays out of Git; only a list with a checksum per file is committed.</dd><dt>one owner per fact</dt><dd>The app owns tasks, the vault owns knowledge. Tasks arrive in the vault as a copy that nothing writes back from.</dd><dt>before a new note</dt><dd>A check on title, aliases and text similarity looks for a note that already covers it.</dd><dt>history</dt><dd>Every change is a commit, so any note can be read as it was on any earlier day.</dd></dl>
+  </div>
+  <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
+</dialog>
+<dialog class="detail" id="d-tools" aria-labelledby="dt-tools">
+  <div class="d-head">
+    <span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></span>
+    <div class="d-title"><p>step 5 of 7</p><h2 id="dt-tools">A few hundred tokens, not the whole folder</h2></div>
+    <button class="d-x" type="button" data-close aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="d-body">
+    <div><p class="d-lead">No tool gets the vault as a whole. They ask a server for what they need and get it in small, fixed portions, which keeps every chat cheap and on topic.</p><div class="fig"><ul class="bars"><li><b>the index</b><div class="bar"><i style="width:100%"></i><span>1,500</span></div></li><li><b>project card</b><div class="bar"><i style="width:33%"></i><span>500</span></div></li><li><b>area summary</b><div class="bar"><i style="width:20%"></i><span>300</span></div></li><li><b>one excerpt</b><div class="bar"><i style="width:13%"></i><span>200</span></div></li></ul></div><p class="fig-cap">Rough size of each portion in tokens. A search returns five excerpts unless asked for more.</p></div>
+    <dl class="spec"><dt>the server</dt><dd>It speaks MCP. Coding tools use a local copy; chat apps use the same thing as a Cloudflare Worker with its search index in a D1 database, behind a login only my GitHub account passes.</dd><dt>six tools</dt><dd><code>get_context</code>, <code>search</code>, <code>get_note</code> and <code>list_decisions</code> only read. <code>log_event</code> writes one line to the log, <code>propose_task</code> asks me first.</dd><dt>search</dt><dd>Full-text ranking and vector similarity run side by side; reciprocal rank fusion merges the two lists.</dd><dt>one set of rules</dt><dd>Claude Code, Codex and Gemini each want their own rules file. All of them are generated from one source.</dd></dl>
+  </div>
+  <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
+</dialog>
+<dialog class="detail" id="d-app" aria-labelledby="dt-app">
+  <div class="d-head">
+    <span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></span>
+    <div class="d-title"><p>step 6 of 7</p><h2 id="dt-app">Helpers may suggest, only I can accept</h2></div>
+    <button class="d-x" type="button" data-close aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="d-body">
+    <div><p class="d-lead">The app is where tasks live and where the helpers hand things in. A suggestion is a row in a table that waits until I say yes or no.</p><div class="fig"><div class="life"><div><b>a helper files it</b><span>one row, with its reason</span></div><div><b>it waits</b><span>the helpers cannot change it</span></div><div class="mine"><b>I accept</b><span>it becomes a task</span></div></div></div><p class="fig-cap">The life of one suggestion.</p></div>
+    <dl class="spec"><dt>built with</dt><dd>React 19, Vite, TypeScript and Tailwind in front of a Supabase Postgres database.</dd><dt>enforced by the database</dt><dd>The helpers’ account may insert a suggestion and may not update one. It reads tasks column by column, without the notes I write on them.</dd><dt>the calendar</dt><dd>My Mac copies it at short intervals. Each appointment arrives as a busy block without its title, so the day plan works around meetings it cannot read.</dd><dt>notifications</dt><dd>Web push from a function next to the database, at most four a day, and never with the title of a task or an appointment.</dd></dl>
+  </div>
+  <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
+</dialog>
+<dialog class="detail" id="d-private" aria-labelledby="dt-private">
+  <div class="d-head">
+    <span class="d-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+    <div class="d-title"><p>step 7 of 7</p><h2 id="dt-private">A wall the database holds, not a prompt</h2></div>
+    <button class="d-x" type="button" data-close aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="d-body">
+    <div><p class="d-lead">Telling a model to stay out of something is a request. Here the journal, the trips and the calendar titles sit in a separate part of the database, and the account the helpers use has no rights there.</p><div class="fig"><table class="grid3"><thead><tr><th scope="col"></th><th scope="col">tasks, projects</th><th scope="col">journal, trips, calendar</th></tr></thead><tbody><tr><th scope="row">me, signed in</th><td class="yes">read and write</td><td class="yes">read and write</td></tr><tr><th scope="row">the helpers</th><td class="yes">chosen tables</td><td class="no">nothing</td></tr><tr><th scope="row">anyone else</th><td class="no">nothing</td><td class="no">nothing</td></tr></tbody></table></div><p class="fig-cap">Who can reach what.</p></div>
+    <dl class="spec"><dt>two schemas</dt><dd>One for the work the helpers share, one for my life. Row level security is on for every table in both.</dd><dt>whatever a prompt says</dt><dd>A helper that is tricked into asking for the journal gets “permission denied” from Postgres. There is no rule for it to talk its way around.</dd><dt>personal notes</dt><dd>One folder of the vault is read only by Guard, a model that runs on my Mac with Ollama. It gives no raw text to a cloud model.</dd><dt>nothing in the code</dt><dd>None of my data is in the app’s repo. The build stops if a value from my own data shows up in the bundle.</dd></dl>
+  </div>
+  <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
+</dialog>
 <script>
 (() => {
   const nodes = [...document.querySelectorAll('.node')]
@@ -463,10 +644,18 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
     })
     const id = nodes[i].closest('li').dataset.step
     arrows.forEach((a) => a.toggleAttribute('data-on', a.dataset.to.split(' ').includes(id)))
-    count.textContent = `step ${i + 1} of ${nodes.length}, or click any step`
+    count.textContent = `step ${i + 1} of ${nodes.length}, click a step for the details`
     nodes[i].scrollIntoView({ block: 'nearest' })
   }
-  nodes.forEach((n, i) => n.addEventListener('click', () => open(i)))
+  const details = [...document.querySelectorAll('.detail')]
+  const show = (i) => { open(i); details.forEach((d, k) => { if (k !== i && d.open) d.close() }); if (!details[i].open) details[i].showModal() }
+  nodes.forEach((n, i) => n.addEventListener('click', () => show(i)))
+  document.querySelectorAll('[data-detail]').forEach((b, i) => b.addEventListener('click', () => show(i)))
+  details.forEach((d, i) => d.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]')
+    if (go) show((i + Number(go.dataset.go) + details.length) % details.length)
+    else if (e.target === d || e.target.closest('[data-close]')) d.close()
+  }))
   document.getElementById('next').addEventListener('click', () => open((at + 1) % nodes.length))
 })()
 </script>
