@@ -153,7 +153,9 @@ h2 { font-size: 24px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02
     flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 8px; padding: 12px;
     border: 1.5px solid var(--rule-strong); border-radius: var(--radius); background: var(--surface);
   }
-  .node:hover { border-color: var(--muted); }
+  .node:hover { border-color: var(--tab); }
+  .node:hover .num { box-shadow: inset 0 0 0 1.5px var(--tab); color: var(--tab); }
+  .node[aria-expanded="true"]:hover .num { box-shadow: none; color: var(--tab-on); }
   .num { width: 22px; height: 22px; }
   .chev { display: none; }
   .node[aria-expanded="true"] { border-color: var(--tab); background: var(--accent-soft); }
@@ -246,7 +248,7 @@ h2 { font-size: 24px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02
 .helper .limit { grid-area: 1 / 2; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
 .helper .lane { grid-area: 2 / 1 / auto / -1; }
 
-.close { font-size: 22px; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; max-width: 46ch; }
+.close { font-size: 22px; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; }
 .close strong { font-weight: 600; }
 footer { margin-top: 56px; display: grid; gap: 4px; }
 
@@ -283,7 +285,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
       <p class="intro">My notes live in a folder of text files I call the vault, my tasks in an app I built for myself. Claude, Codex and Gemini work with both. Follow one decision from a coding session until the next session knows it.</p>
       <div class="walk">
         <button class="btn" id="next" type="button">next step</button>
-        <p class="small" id="count" aria-live="polite">step 1 of 7</p>
+        <p class="small" id="count" aria-live="polite">step 1 of 7, or click any step</p>
       </div>
     </div>
   </header>
@@ -408,7 +410,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
     </div>
     <ul class="cols">
       <li class="helper">
-        <div><h3>Archivar</h3><p class="job">keeps the notes up to date</p></div>
+        <div><h3>Archivist</h3><p class="job">keeps the notes up to date</p></div>
         <div class="lane" role="img" aria-label="four runs a day"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><span class="dot" style="left:10%"></span><span class="dot" style="left:37%"></span><span class="dot" style="left:76%"></span><span class="dot" style="left:93%"></span></div>
         <p class="limit">leaves my study notes alone</p>
       </li>
@@ -428,7 +430,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
         <p class="limit">publishes nothing</p>
       </li>
       <li class="helper">
-        <div><h3>Wächter</h3><p class="job">reads my personal notes on the Mac</p></div>
+        <div><h3>Guard</h3><p class="job">reads my personal notes on the Mac</p></div>
         <div class="lane" role="img" aria-label="runs every half hour"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><span class="always"><span>every half hour</span></span></div>
         <p class="limit">gives no raw text to the cloud</p>
       </li>
@@ -461,7 +463,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
     })
     const id = nodes[i].closest('li').dataset.step
     arrows.forEach((a) => a.toggleAttribute('data-on', a.dataset.to.split(' ').includes(id)))
-    count.textContent = `step ${i + 1} of ${nodes.length}`
+    count.textContent = `step ${i + 1} of ${nodes.length}, or click any step`
     nodes[i].scrollIntoView({ block: 'nearest' })
   }
   nodes.forEach((n, i) => n.addEventListener('click', () => open(i)))
