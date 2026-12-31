@@ -1,2 +1,2 @@
 # Status
-Interactive explainer page and README live on GitHub Pages (davidsthrm.github.io/context-hub) with full v2 parity (five quiet roles, hybrid RRF search, memory health telemetry, live scout feeds) and clear planned work.
+Page and README rebuilt on the system as it runs today (the vault, the app, five helpers; no Notion, no ntfy), on branch `feat/rebuild-explainer`; not merged, the repo is still private.

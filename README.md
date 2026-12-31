@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img alt="context hub: can every ai chat know what i know? Obsidian, Notion and chats feed one private vault synced four times a day, and Claude, Codex, Gemini and a local model read it." src="assets/hero-light.svg">
+  <img alt="context hub: can every ai chat know what i know? Obsidian, my own app and chats feed one private vault synced four times a day, and Claude, Codex, Gemini and a local model read it." src="assets/hero-light.svg">
 </picture>
 
 ## context hub
@@ -9,15 +9,17 @@ all about notes, agents and memory.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
-  <img alt="Hand-drawn diagram of the context hub flow. Notes, tasks and chats leave append-only events, a sync runs four times a day to update one private vault, and every agent and chat reads it through MCP." src="assets/flow-light.svg">
+  <img alt="Hand-drawn diagram of the context hub. Notes, tasks and chats leave short lines in a log, a sync runs four times a day and updates one private vault, and every agent and chat reads it through MCP." src="assets/flow-light.svg">
 </picture>
 
-One private vault sits in the middle. Five quiet roles keep it current with the right tool for each job: a deterministic chief of staff (zero LLM), a gated cloud librarian, a local on-device privacy bridge, a hybrid portfolio scout reading live public tech feeds and an on-demand review-gated study coach. Claude, Codex, Gemini and a local model share hybrid semantic-plus-lexical MCP search, compiled rules, learned corrections, reusable skills and a deterministic memory health audit.
+My notes are a folder of plain text files, the vault. What I decide in a coding session or a chat becomes one line in a log, and four times a day a model works the new lines into the notes. A script checks that draft for secrets, broken links and numbers without a source, and what fails waits for me. Claude, Codex and Gemini search the same vault, so a new session starts with the project's status, its latest decisions and the open tasks.
 
-The interactive explainer page, with walkthrough, vault layers, five-role roster and daily workflows: [davidsthrm.github.io/context-hub](https://davidsthrm.github.io/context-hub/)
+Tasks and the day plan live in an app I built for myself. Five helpers suggest things there and wait for my yes. My journal, trips and full calendar sit behind a wall in the database: the account the helpers use has no rights on that part.
 
-**so far:** one vault, five quiet roles and hybrid MCP search across Claude, Codex, Gemini and Ollama on Mac, iPhone and iPad, synced four times a day. Next up: calendar free/busy awareness, a Notion project ideas page, earlier study courses and team project sync.
+The page follows one decision through the whole system: [davidsthrm.github.io/context-hub](https://davidsthrm.github.io/context-hub/)
 
-<sub>in daily use, the vault itself stays private<br>
-obsidian, notion api, ntfy, github actions, cloudflare workers, mcp, ollama, python<br>
-fonts SIL OFL 1.1, see [NOTICE.md](NOTICE.md)</sub>
+**so far:** a decision I make in one coding session is on the card of the next one, whichever of the three tools I open. Next: mail read on the Mac and my older courses in Summa.
+
+<sub>in daily use, the vault and the app stay private, dev notes in [docs/dev.md](docs/dev.md)<br>
+obsidian, git, github actions, cloudflare workers, mcp, supabase, ollama, python<br>
+fonts and licences in [NOTICE.md](NOTICE.md)</sub>
