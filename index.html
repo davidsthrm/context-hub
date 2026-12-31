@@ -364,6 +364,20 @@ html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) {
   .detail { transition: none; transform: none; }
 }
+
+/* the app in four screens */
+.app-lead { margin-top: 12px; color: var(--ink-2); }
+.segs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.seg { min-height: 36px; padding: 0 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--rule-strong); transition: box-shadow 140ms ease, color 140ms ease, background-color 140ms ease; }
+.seg:hover { box-shadow: inset 0 0 0 1.5px var(--tab); color: var(--tab); }
+.seg[aria-pressed="true"] { background: var(--tab); color: var(--tab-on); box-shadow: none; }
+.shot-cap { margin-top: 16px; font-size: 14.5px; line-height: 1.5; }
+.app-shots { margin-top: 20px; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border: 1.5px solid var(--rule-strong); border-radius: var(--radius); background: var(--paper-3); }
+@media (min-width: 60rem) {
+  .app-side { grid-column: a / a-out; }
+  .app-shots { grid-column: b / c-out; margin-top: 0; }
+}
 </style>
 </head>
 <body>
@@ -539,7 +553,17 @@ html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
     </ul>
   </section>
 
-  <p class="block close"><strong>so far:</strong> a decision I make in one coding session is on the card of the next one, whichever of the three tools I open. Planned next: mail read on the Mac and my older courses in Summa.</p>
+  <section class="block app cols" aria-labelledby="app-h">
+    <div class="app-side">
+      <h2 id="app-h">the app, on sample data</h2>
+      <p class="app-lead">Tasks, the day plan and the helpers’ suggestions live in an app I built for this. These screens show it with made-up data.</p>
+      <div class="segs"><button class="seg" type="button" aria-pressed="true" data-shot="today">today</button><button class="seg" type="button" aria-pressed="false" data-shot="tasks">tasks</button><button class="seg" type="button" aria-pressed="false" data-shot="agents">agents</button><button class="seg" type="button" aria-pressed="false" data-shot="garden">garden</button></div>
+      <p class="shot-cap" data-shot="today">the day plan fits the tasks between the appointments, with the journal beside it.</p><p class="shot-cap" data-shot="tasks" hidden>the week with its calendar, the projects and a backlog.</p><p class="shot-cap" data-shot="agents" hidden>what the helpers suggest waits for approve, change or dismiss. The inbox holds quick thoughts.</p><p class="shot-cap" data-shot="garden" hidden>the month as a small island, with what grew, what is seeded and what was harvested.</p>
+    </div>
+    <div class="app-shots"><picture class="shot" data-shot="today"><source media="(prefers-color-scheme: dark)" srcset="assets/app/today-dark.webp"><img src="assets/app/today-light.webp" width="2160" height="1350" alt="The today screen of the app, filled with sample data."></picture><picture class="shot" data-shot="tasks" hidden><source media="(prefers-color-scheme: dark)" srcset="assets/app/tasks-dark.webp"><img src="assets/app/tasks-light.webp" width="2160" height="1350" alt="The tasks screen of the app, filled with sample data."></picture><picture class="shot" data-shot="agents" hidden><source media="(prefers-color-scheme: dark)" srcset="assets/app/agents-dark.webp"><img src="assets/app/agents-light.webp" width="2160" height="1350" alt="The agents screen of the app, filled with sample data."></picture><picture class="shot" data-shot="garden" hidden><source media="(prefers-color-scheme: dark)" srcset="assets/app/garden-dark.webp"><img src="assets/app/garden-light.webp" width="2160" height="1350" alt="The garden screen of the app, filled with sample data."></picture></div>
+  </section>
+
+  <p class="block close"><strong>so far:</strong> a decision I make in one coding session reaches the next one, whichever tool I open: anything that speaks MCP can be connected. Planned next: mail read on the Mac and my older courses in Summa.</p>
 
   <footer class="small">
     <p>in daily use, built since november 2026; the vault and the app stay private</p>
@@ -657,6 +681,11 @@ html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
     const go = e.target.closest('[data-go]')
     if (go) show((i + Number(go.dataset.go) + details.length) % details.length)
     else if (e.target === d || e.target.closest('[data-close]')) d.close()
+  }))
+  const segs = [...document.querySelectorAll('.seg')]
+  segs.forEach((b) => b.addEventListener('click', () => {
+    segs.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    document.querySelectorAll('.shot, .shot-cap').forEach((f) => { f.hidden = f.dataset.shot !== b.dataset.shot })
   }))
   document.getElementById('next').addEventListener('click', () => open((at + 1) % nodes.length))
 })()

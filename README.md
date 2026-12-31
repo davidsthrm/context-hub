@@ -18,7 +18,7 @@ Tasks and the day plan live in an app I built for myself. Five helpers suggest t
 
 The page follows one decision through the whole system: [davidsthrm.github.io/context-hub](https://davidsthrm.github.io/context-hub/)
 
-**so far:** a decision I make in one coding session is on the card of the next one, whichever of the three tools I open. Next: mail read on the Mac and my older courses in Summa.
+**so far:** a decision I make in one coding session reaches the next one, whichever tool I open: anything that speaks MCP can be connected. Next: mail read on the Mac and my older courses in Summa.
 
 <sub>in daily use, the vault and the app stay private, dev notes in [docs/dev.md](docs/dev.md)<br>
 obsidian, git, github actions, cloudflare workers, mcp, supabase, ollama, python<br>
