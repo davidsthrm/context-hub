@@ -289,6 +289,8 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
 .detail[open] { opacity: 1; transform: none; }
 @starting-style { .detail[open] { opacity: 0; transform: translateY(8px) scale(0.985); } }
 .detail::backdrop { background: var(--scrim); }
+html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.detail { overscroll-behavior: contain; }
 .d-head { display: flex; align-items: flex-start; gap: 14px; padding: 20px 20px 0; }
 .d-icon { display: flex; width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: var(--radius); background: var(--accent-soft); color: var(--tab); }
 .d-icon svg { width: 24px; height: 24px; }
@@ -374,7 +376,7 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
       <p class="intro">My notes live in a folder of text files I call the vault, my tasks in an app I built for myself. Claude, Codex and Gemini work with both. Follow one decision from a coding session until the next session knows it.</p>
       <div class="walk">
         <button class="btn" id="next" type="button">next step</button>
-        <p class="small" id="count" aria-live="polite">step 1 of 7, click a step for the details</p>
+        <p class="small" id="count" aria-live="polite">step 1 of 7, double-click a step for the details</p>
       </div>
     </div>
   </header>
@@ -644,12 +646,12 @@ footer { margin-top: 56px; display: grid; gap: 4px; }
     })
     const id = nodes[i].closest('li').dataset.step
     arrows.forEach((a) => a.toggleAttribute('data-on', a.dataset.to.split(' ').includes(id)))
-    count.textContent = `step ${i + 1} of ${nodes.length}, click a step for the details`
+    count.textContent = `step ${i + 1} of ${nodes.length}, double-click a step for the details`
     nodes[i].scrollIntoView({ block: 'nearest' })
   }
   const details = [...document.querySelectorAll('.detail')]
   const show = (i) => { open(i); details.forEach((d, k) => { if (k !== i && d.open) d.close() }); if (!details[i].open) details[i].showModal() }
-  nodes.forEach((n, i) => n.addEventListener('click', () => show(i)))
+  nodes.forEach((n, i) => { n.addEventListener('click', () => open(i)); n.addEventListener('dblclick', () => show(i)) })
   document.querySelectorAll('[data-detail]').forEach((b, i) => b.addEventListener('click', () => show(i)))
   details.forEach((d, i) => d.addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]')
