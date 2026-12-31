@@ -513,8 +513,8 @@ html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
         <p class="limit">leaves my study notes alone</p>
       </li>
       <li class="helper">
-        <div><h3>Claudius</h3><p class="job">writes the overview</p></div>
-        <div class="lane" role="img" aria-label="two runs a day, one more on Sunday"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><span class="dot" style="left:12%"></span><span class="ring" style="left:67%"><em>Sun</em><b></b></span><span class="dot" style="left:84%"></span></div>
+        <div><h3>Claudius</h3><p class="job">writes the overview, asks before it clears the Mac</p></div>
+        <div class="lane" role="img" aria-label="three runs a day, one more on Sunday"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><span class="dot" style="left:12%"></span><span class="dot" style="left:35%"></span><span class="ring" style="left:67%"><em>Sun</em><b></b></span><span class="dot" style="left:84%"></span></div>
         <p class="limit">sees no appointment titles</p>
       </li>
       <li class="helper">
@@ -556,7 +556,7 @@ html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
   </div>
   <div class="d-body">
     <div><p class="d-lead">I never open a special place to record something. Each tool I already use has its own way of handing a fact over.</p><div class="fig"><ul class="rows"><li><b>Claude Code</b><span>a hook when the session ends</span></li><li><b>Codex</b><span>a job on the Mac reads its session files</span></li><li><b>chat apps</b><span>the tool <code>log_event</code>, one sentence</span></li><li><b>the app</b><span>a thought I mark for the vault</span></li></ul><p class="into"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>one line in the log</p></div><p class="fig-cap">Every way in ends at the same place.</p></div>
-    <dl class="spec"><dt>coding sessions</dt><dd>A hook writes one line per session. For sessions with at least ten exchanges a small model also pulls out the decisions and what I learned.</dd><dt>tools without hooks</dt><dd>Codex keeps its sessions as files on the Mac, so a background job reads them there and matches each one to a project by its working folder.</dd><dt>chats</dt><dd>Claude, Gemini and ChatGPT reach the same server over MCP. <code>log_event</code> takes a kind, a subject and one sentence.</dd><dt>never in the way</dt><dd>The hooks swallow their own errors. A broken sync cannot block a coding session.</dd></dl>
+    <dl class="spec"><dt>coding sessions</dt><dd>A hook writes one line per session. For sessions with at least ten exchanges a small model also pulls out the decisions and what I learned, reading long sessions to the end. A catch-up run collects sessions a hook missed.</dd><dt>tools without hooks</dt><dd>Codex keeps its sessions as files on the Mac, so a background job reads them there and matches each one to a project by its working folder. Work in a second checkout of a repo counts for that repo’s project.</dd><dt>chats</dt><dd>Claude, Gemini and ChatGPT reach the same server over MCP. <code>log_event</code> takes a kind, a subject and one sentence.</dd><dt>never in the way</dt><dd>The hooks swallow their own errors. A broken sync cannot block a coding session.</dd></dl>
   </div>
   <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
 </dialog>
