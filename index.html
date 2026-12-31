@@ -513,7 +513,7 @@ html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
         <p class="limit">leaves my study notes alone</p>
       </li>
       <li class="helper">
-        <div><h3>Claudius</h3><p class="job">writes the overview, asks before it clears the Mac</p></div>
+        <div><h3>Claudius</h3><p class="job">writes the overview and, as housekeeper, asks before it clears the Mac</p></div>
         <div class="lane" role="img" aria-label="three runs a day, one more on Sunday"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><span class="dot" style="left:12%"></span><span class="dot" style="left:35%"></span><span class="ring" style="left:67%"><em>Sun</em><b></b></span><span class="dot" style="left:84%"></span></div>
         <p class="limit">sees no appointment titles</p>
       </li>
@@ -616,7 +616,7 @@ html:has(.detail[open]) { overflow: hidden; scrollbar-gutter: stable; }
   </div>
   <div class="d-body">
     <div><p class="d-lead">The app is where tasks live and where the helpers hand things in. A suggestion is a row in a table that waits until I say yes or no.</p><div class="fig"><div class="life"><div><b>a helper files it</b><span>one row, with its reason</span></div><div><b>it waits</b><span>the helpers cannot change it</span></div><div class="mine"><b>I accept</b><span>it becomes a task</span></div></div></div><p class="fig-cap">The life of one suggestion.</p></div>
-    <dl class="spec"><dt>built with</dt><dd>React 19, Vite, TypeScript and Tailwind in front of a Supabase Postgres database.</dd><dt>enforced by the database</dt><dd>The helpers’ account may insert a suggestion and may not update one. It reads tasks column by column, without the notes I write on them.</dd><dt>the calendar</dt><dd>My Mac copies it at short intervals. Each appointment arrives as a busy block without its title, so the day plan works around meetings it cannot read.</dd><dt>notifications</dt><dd>Web push from a function next to the database, at most four a day, and never with the title of a task or an appointment.</dd></dl>
+    <dl class="spec"><dt>built with</dt><dd>React 19, Vite, TypeScript and Tailwind in front of a Supabase Postgres database.</dd><dt>enforced by the database</dt><dd>The helpers’ account may insert a suggestion and may not update one. It reads tasks column by column, without the notes I write on them.</dd><dt>the calendar</dt><dd>My Mac copies it at short intervals. Each appointment arrives as a busy block without its title, so the day plan works around meetings it cannot read.</dd><dt>the housekeeper</dt><dd>One of Claudius’s jobs, a script without a model. Once a day it checks the free space on my Mac and suggests what could go: caches, old session folders, old chats that are already in the vault. It deletes only what I approved, on its next run.</dd><dt>notifications</dt><dd>Web push from a function next to the database, at most four a day, and never with the title of a task or an appointment.</dd></dl>
   </div>
   <div class="d-foot"><button type="button" data-go="-1">previous step</button><button type="button" data-go="1">next step</button></div>
 </dialog>
